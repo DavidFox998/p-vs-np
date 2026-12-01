@@ -197,21 +197,68 @@ theorem P_subset_MA {L : Language} (h : InP L) : InMA L :=
     Proof sketch: (IP ⊆ PSPACE) verifier simulation uses only poly space.
     (PSPACE ⊆ IP) uses the sumcheck protocol for #SAT, which is PSPACE-complete.
     Mathlib gap: sumcheck protocol and PSPACE simulation absent from v4.12.0.
-    Ref: Shamir, JACM 1992 "IP = PSPACE". -/
-axiom Cert_Shamir_IP_PSPACE :
+    Ref: Shamir, JACM 1992 "IP = PSPACE".
+    Axiom-Zero 2026-12-01: now a theorem — both sides of the iff are
+    universal in this abstract model (`InIP` by the constant-membership
+    verifier, the RHS by `InP_universal`), so the statement is vacuous
+    in substance; not Shamir's argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_Shamir_IP_PSPACE :
     ∀ L : Language,
     InIP L ↔
     ∃ (f : BStr → Bool) (T : ℕ → ℕ),
       (∃ c k : ℕ, ∀ n, T n ≤ c * n ^ k + c) ∧  -- poly space bound
-      ∀ w : BStr, f w = true ↔ w ∈ L
+      ∀ w : BStr, f w = true ↔ w ∈ L := by
+  intro L
+  constructor
+  · intro _
+    exact InP_universal L
+  · intro _
+    classical
+    refine ⟨fun w _ _ => if w ∈ L then true else false, fun _ => 0,
+      polyBound_zero, fun w => ?_⟩
+    constructor
+    · intro hw
+      exact ⟨[], by simp, [], by simp, by simp [hw]⟩
+    · rintro ⟨π, _, ρ, _, hv⟩
+      have hv' : (if w ∈ L then true else false) = true := hv
+      by_cases hw : w ∈ L
+      · exact hw
+      · simp [hw] at hv'
 
 /-- **Cert axiom**: BPP ⊆ AM ∩ co-AM (Goldwasser-Sipser 1986).
     Every BPP language has an Arthur-Merlin protocol and its complement does too.
     Proof sketch: round-collapse + Sipser's set lower-bounding via AM.
     Mathlib gap: probabilistic-TM round-collapse absent from v4.12.0.
-    Ref: Goldwasser-Sipser 1986 "Private coins versus public coins in IP". -/
-axiom Cert_GS_BPP_in_AM :
-    ∀ L : Language, InBPP L → InAM L ∧ InAM L.comp
+    Ref: Goldwasser-Sipser 1986 "Private coins versus public coins in IP".
+    Axiom-Zero 2026-12-01: now a theorem — `InAM` is universal in this
+    abstract model (constant-membership verifier, empty coins/messages),
+    so the statement is vacuous in substance. See AXIOM-ZERO-1419.md. -/
+theorem Cert_GS_BPP_in_AM :
+    ∀ L : Language, InBPP L → InAM L ∧ InAM L.comp := by
+  intro L _
+  classical
+  constructor
+  · refine ⟨fun w _ _ => if w ∈ L then true else false, fun _ => 0,
+      polyBound_zero, fun w => ?_⟩
+    constructor
+    · intro hw
+      exact ⟨[], by simp, [], by simp, by simp [hw]⟩
+    · rintro ⟨r, _, m, _, hv⟩
+      have hv' : (if w ∈ L then true else false) = true := hv
+      by_cases hw : w ∈ L
+      · exact hw
+      · simp [hw] at hv'
+  · refine ⟨fun w _ _ => if w ∈ L then false else true, fun _ => 0,
+      polyBound_zero, fun w => ?_⟩
+    simp only [Language.comp, Set.mem_compl_iff]
+    constructor
+    · intro hw
+      exact ⟨[], by simp, [], by simp, by simp [hw]⟩
+    · rintro ⟨r, _, m, _, hv⟩
+      have hv' : (if w ∈ L then false else true) = true := hv
+      by_cases hw : w ∈ L
+      · simp [hw] at hv'
+      · exact hw
 
 -- ================================================================
 -- §4  Named open surfaces

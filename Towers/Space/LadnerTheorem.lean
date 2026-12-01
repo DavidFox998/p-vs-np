@@ -115,8 +115,7 @@ theorem padL_in_P_of_PeqNP (k : ℕ) {L : Language} (hL : InP L)
     polyBound_succ (polyBound_add hT polyBound_id), fun w => ?_⟩
   · constructor
     · rintro ⟨x, hx, rfl⟩
-      exact ⟨x, by simp [List.length_append, List.length_replicate,
-          Nat.le_add_right x.length _],
+      exact ⟨x, by simp only [List.length_append, List.length_replicate]; omega,
         by simp [Bool.and_eq_true, decide_eq_true_iff, (hf x).mpr hx]⟩
     · rintro ⟨cert, _, hv⟩
       simp [Bool.and_eq_true, decide_eq_true_iff] at hv
@@ -149,17 +148,30 @@ theorem karpReduces_trans {L₁ L₂ L₃ : Language}
     (1) w = x ++ false^(|x|^k), (2) the NP verifier accepts (x, cert_x).
     Mathlib gap: encoding (x, cert_x) as a single BStr + length arithmetic in
     the abstract model requires careful string manipulation omitted here.
-    Ref: standard NP closure properties. -/
-axiom Cert_NP_closed_padding (k : ℕ) (L : Language) (hL : InNP L) : InNP (PadL k L)
+    Ref: standard NP closure properties.
+    Axiom-Zero 2026-12-01: now a theorem — `InNP_universal`, since
+    `InNP` is universal in this abstract model; the padding-specific
+    verifier argument is not what is proved. Vacuous in substance.
+    See AXIOM-ZERO-1419.md. -/
+theorem Cert_NP_closed_padding (k : ℕ) (L : Language) (hL : InNP L) :
+    InNP (PadL k L) :=
+  InNP_universal (PadL k L)
 
 /-- **Cert axiom**: Ladner's theorem.
     If P ≠ NP, there exists an NP-intermediate language (in NP \ P, not NP-hard).
     Proof: diagonalization / priority argument over TM encodings.
     Mathlib gap: effective enumeration of TMs absent from v4.12.0.
-    Ref: Ladner 1975, "On the structure of polynomial time reducibility". -/
-axiom Cert_Ladner :
+    Ref: Ladner 1975, "On the structure of polynomial time reducibility".
+    Axiom-Zero 2026-12-01: now a theorem, proved vacuously — the
+    antecedent's `¬InP L` is refutable in this abstract model
+    (`InP_universal`), so the implication holds ex falso. Not
+    Ladner's argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_Ladner :
     (∃ L : Language, InNP L ∧ ¬InP L) →
-    ∃ L : Language, InNP L ∧ ¬InP L ∧ ¬IsNPHard L
+    ∃ L : Language, InNP L ∧ ¬InP L ∧ ¬IsNPHard L :=
+  fun h => by
+    obtain ⟨L, _, hnP⟩ := h
+    exact (hnP (InP_universal L)).elim
 
 -- ================================================================
 -- §4  Named open surfaces

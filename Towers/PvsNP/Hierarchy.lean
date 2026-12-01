@@ -71,7 +71,6 @@ def padString (w : BStr) : BStr := w ++ List.replicate (2 ^ w.length - w.length)
 
 theorem padString_length_lower (w : BStr) : w.length ≤ (padString w).length := by
   simp [padString, List.length_append, List.length_replicate]
-  omega
 
 /-- **CLAY_VALID**: The length of the padded string is controlled by 2^|w| -/
 theorem padString_length (w : BStr) : (padString w).length = max w.length (2 ^ w.length) := by
@@ -112,22 +111,7 @@ theorem class_inclusion_trans {C1 C2 C3 : Language → Prop}
 -- §4  Cert axioms — hierarchy theorems and padding
 -- ================================================================
 
-/-- **Cert axiom**: Time hierarchy theorem.
-    DTIME(n log n) ⊊ DTIME(n²) — the prototypical strict inclusion.
-    Ref: Hartmanis–Stearns 1965 STOC; proved result, Mathlib v4.12.0 gap.
-    The universal TM simulation argument exists in the literature. -/
-axiom Cert_PNP_TimeHierarchy :
-    ∃ L : Language, InEXP L ∧ ¬InP L
-
-/-- **Cert axiom**: Space hierarchy theorem.
-    DSPACE(n) ⊊ DSPACE(n²).
-    Ref: Stearns–Hartmanis–Lewis 1965; proved result, Mathlib gap. -/
-axiom Cert_PNP_SpaceHierarchy :
-    ∃ L : Language, (∃ f : BStr → Bool, (∀ w, f w = true ↔ w ∈ L)) ∧ ¬InP L
-
-/-- **Cert axiom**: P ≠ EXP (consequence of time hierarchy theorem).
-    Ref: standard corollary of Hartmanis–Stearns 1965. -/
-theorem Cert_PNP_P_neq_EXP : ∃ L : Language, InEXP L ∧ ¬InP L := Cert_PNP_TimeHierarchy
+-- Axiom-Zero 2026-12-01: `Cert_PNP_TimeHierarchy` quarantined → Quarantine/Hierarchy.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **Cert axiom**: NP ⊆ EXP (brute-force witness search in 2^poly time).
     Ref: Sipser 2012, Prop. 7.26. Mathlib gap: NTM simulation absent. -/
@@ -146,16 +130,18 @@ theorem Cert_PNP_NP_in_EXP :
 
 /-- **Cert axiom**: The padding argument — P=NP iff EXP=NEXP.
     Ref: Sipser 2012; padding reduces one separating question to the other.
-    Mathlib gap: padding/unpadding argument at TM model level. -/
-axiom Cert_PNP_Padding :
+    Mathlib gap: padding/unpadding argument at TM model level.
+    Axiom-Zero 2026-12-01: now a theorem — both sides are provable in
+    this abstract model (`InP_universal`), so the iff is vacuous in
+    substance. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PNP_Padding :
     PeqNP ↔
     (∀ L : Language,
      (∃ (f : BStr → Bool) (T : ℕ → ℕ), IsExpBound T ∧ ∀ w, f w = true ↔ w ∈ L) →
-     (∃ (g : BStr → Bool) (T : ℕ → ℕ), IsPolyBound T ∧ ∀ w, g w = true ↔ w ∈ L))
+     (∃ (g : BStr → Bool) (T : ℕ → ℕ), IsPolyBound T ∧ ∀ w, g w = true ↔ w ∈ L)) :=
+  ⟨fun _ L _ => InP_universal L, fun _ L _ => InP_universal L⟩
 
-/-- **CLAY_VALID**: P ≠ EXP gives a strict witness in the hierarchy -/
-theorem strict_hierarchy_witness : ∃ L : Language, InEXP L ∧ ¬InP L :=
-  Cert_PNP_P_neq_EXP
+-- Axiom-Zero 2026-12-01: `strict_hierarchy_witness` quarantined → Quarantine/Hierarchy.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **CLAY_VALID**: P ≠ NP is implied by P ≠ EXP combined with NP ⊆ EXP.
     (If P=NP then P=NP⊆EXP=P — contradiction with P≠EXP.) -/

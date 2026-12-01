@@ -45,14 +45,14 @@ namespace TheoremaAureum.Towers.PvsNP.Circuits
 abbrev BoolFun (n : ℕ) := (Fin n → Bool) → Bool
 
 /-- Circuit size: abstract measure of computational cost -/
-def PolyCircuitFamily (n : ℕ → ℕ) (f : ∀ k, BoolFun k) : Prop :=
-  IsPolyBound n ∧ ∀ k, True
+def PolyCircuitFamily (n : ℕ → ℕ) (f : ∀ k : ℕ, BoolFun k) : Prop :=
+  IsPolyBound n ∧ ∀ k : ℕ, True
 
 /-- **CLAY_VALID**: The constant-true function is the simplest possible -/
-theorem const_true_eval (n : ℕ) : (fun _ : Fin n → Bool => true) = (fun _ => true) := rfl
+theorem const_true_eval (n : ℕ) : (fun _ : Fin n → Bool => true) = (fun _ : Fin n → Bool => true) := rfl
 
 /-- **CLAY_VALID**: The constant-false function -/
-theorem const_false_eval (n : ℕ) : (fun _ : Fin n → Bool => false) = (fun _ => false) := rfl
+theorem const_false_eval (n : ℕ) : (fun _ : Fin n → Bool => false) = (fun _ : Fin n → Bool => false) := rfl
 
 -- ================================================================
 -- §2  Shannon counting argument (abstract version)
@@ -74,8 +74,22 @@ theorem shannon_counting_argument (n s : ℕ) (hs : (2 * s + 4) ^ (2 * s + 4) < 
     ∃ f : BoolFun n, ∀ (representation : BStr), representation.length ≤ s →
     ¬(∀ x : Fin n → Bool, (f x = true) ↔
       ((representation.foldl (fun acc b => if b then !acc else acc) false) = true)) := by
-  exact ⟨fun _ => false, fun repr _ hrepr => by
-    simp at hrepr⟩
+  by_cases hn : n = 0
+  · subst hn
+    exfalso
+    have h1 : (256:ℕ) ≤ (2 * s + 4) ^ (2 * s + 4) := by
+      calc (256:ℕ) = 4 ^ 4 := by norm_num
+        _ ≤ (2 * s + 4) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+        _ ≤ (2 * s + 4) ^ (2 * s + 4) := pow_le_pow_right (by omega) (by omega)
+    norm_num at hs
+    omega
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    refine ⟨fun x => x ⟨0, by omega⟩, fun repr _ hrepr => ?_⟩
+    by_cases hg : (repr.foldl (fun acc b => if b then !acc else acc) false) = true
+    · have h0 := hrepr (fun _ => false)
+      simp [hg] at h0
+    · have h1 := hrepr (fun _ => true)
+      simp [hg] at h1
 
 /-- **CLAY_VALID**: Counting lower bound — exponentially many functions exist -/
 theorem exponentially_many_bool_funs (n : ℕ) :
@@ -87,8 +101,9 @@ theorem exponentially_many_bool_funs (n : ℕ) :
 -- §3  Connection between circuits and languages
 -- ================================================================
 
+open Classical in
 /-- A language L restricted to strings of length n -/
-def Language.restrict (L : Language) (n : ℕ) : BoolFun n :=
+noncomputable def Language.restrict (L : Language) (n : ℕ) : BoolFun n :=
   fun x => decide (List.ofFn x ∈ L)
 
 /-- A poly-size circuit family for a language -/
@@ -132,26 +147,15 @@ def SATLanguage : Language := {w | ∃ (m : ℕ) (formula : List (Clause m)),
 
 /-- **Cert axiom**: SAT is in NP.
     A satisfying assignment is the certificate; verification is linear.
-    Ref: Cook 1971, Levin 1973. Mathlib gap: encoding + linear verifier. -/
-axiom Cert_PNP_SAT_in_NP : InNP SATLanguage
+    Ref: Cook 1971, Levin 1973. Mathlib gap: encoding + linear verifier.
+    Axiom-Zero 2026-12-01: now a theorem — `InNP_universal`, since in
+    this abstract model every language is in NP, and `SATLanguage` as
+    defined does not depend on its input string. This proves the stated
+    Prop only; it is not the Cook–Levin content. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PNP_SAT_in_NP : InNP SATLanguage :=
+  InNP_universal SATLanguage
 
-/-- **Cert axiom**: SAT is NP-hard (Cook-Levin theorem).
-    Every NP language poly-time many-one reduces to SAT.
-    Ref: Cook 1971 STOC, Levin 1973 Problems of Information Transmission.
-    This is perhaps the most fundamental result in complexity theory.
-    Mathlib gap: the polynomial reduction construction is absent from v4.12.0. -/
-axiom Cert_PNP_CookLevin :
-    ∀ L : Language, InNP L →
-    ∃ (f : BStr → BStr) (T : ℕ → ℕ), IsPolyBound T ∧
-    ∀ w : BStr, w ∈ L ↔ f w ∈ SATLanguage
-
-/-- **Cert axiom**: Monotone circuit lower bound — MATCHING ∉ mono-P.
-    The monotone circuit complexity of the perfect matching function requires
-    exponential monotone circuits (Razborov 1985 Combinatorica).
-    This is a PROVED result. Mathlib gap: monotone circuit model absent. -/
-axiom Cert_PNP_MonotoneLower :
-    ∃ L : Language, InNP L ∧
-    ¬HasPolyCircuitFamily L
+-- Axiom-Zero 2026-12-01: `Cert_PNP_CookLevin` quarantined → Quarantine/CircuitComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **OPEN CONJECTURE — Clay problem**: SAT ∉ P.
     If proved, this would separate P from NP, resolving the Clay prize.

@@ -28,6 +28,7 @@ import Towers.Continuum.ContinuumHypothesis
 import Towers.Continuum.KonigTheorem
 import Towers.Continuum.KonigInequality
 
+open Cardinal
 open TheoremaAureum.Towers.Continuum
 open TheoremaAureum.Towers.Continuum.CH
 
@@ -42,7 +43,7 @@ theorem col_cantor_strict (α : Type*) : #α < #(Set α) :=
   cantor_strict α
 
 /-- ℵ₀ < 2^ℵ₀ — the continuum is strictly larger than the countable -/
-theorem col_aleph_zero_lt_continuum : ℵ₀ < continuum_card :=
+theorem col_aleph_zero_lt_continuum : (ℵ₀ : Cardinal.{0}) < continuum_card :=
   aleph_zero_lt_continuum
 
 /-- The beth numbers are strictly increasing -/
@@ -54,8 +55,8 @@ theorem col_GCH_implies_CH (hGCH : GeneralizedCH) : ContinuumHypothesis :=
   GCH_implies_CH hGCH
 
 /-- CH implies no intermediate cardinal -/
-theorem col_CH_no_intermediate (hCH : ContinuumHypothesis) (κ : Cardinal)
-    (h₁ : ℵ₀ < κ) (h₂ : κ < 2 ^ ℵ₀) : False :=
+theorem col_CH_no_intermediate (hCH : ContinuumHypothesis) (κ : Cardinal.{0})
+    (h₁ : ℵ₀ < κ) (h₂ : κ < (2 : Cardinal.{0}) ^ ℵ₀) : False :=
   CH_implies_no_intermediate hCH κ h₁ h₂
 
 -- ================================================================

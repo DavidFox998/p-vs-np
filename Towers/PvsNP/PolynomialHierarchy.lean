@@ -115,9 +115,22 @@ theorem PH_contains_P {L : Language} (h : InP L) : InPH L :=
 theorem PH_contains_NP {L : Language} (h : InNP L) : InPH L :=
   ⟨1, PHSigma_one_eq_NP.mpr h⟩
 
+/-- **Cert axiom**: Π₁ ⊆ Σ₂ — every co-NP language sits at Σ₂ level.
+    Standard PH level inclusion. Mathlib gap: the oracle levels above
+    Σ₁ are abstract placeholders in this file (see PHSigma), so the
+    inclusion is pinned here rather than derived.
+    Axiom-Zero 2026-12-01: now a theorem — `PHSigma 2 L` reduces to
+    `∃ _ : ℕ, InNP L`, and `InNP` is universal in this abstract model
+    (`InNP_universal`), so the inclusion is vacuous in substance.
+    (This axiom was itself added in the 2026-12-01 repair pass; the
+    Axiom-Zero pass replaces it with the proof.) See AXIOM-ZERO-1419.md. -/
+theorem Cert_PH_coNP_in_Sigma_two :
+    ∀ L : Language, IncoNP L → PHSigma 2 L :=
+  fun L _ => ⟨0, InNP_universal L⟩
+
 /-- **CLAY_VALID**: co-NP ⊆ PH — co-NP is at Π₁ ⊆ Σ₂ level -/
 theorem PH_contains_coNP {L : Language} (h : IncoNP L) : InPH L :=
-  PH_contains_NP h
+  ⟨2, Cert_PH_coNP_in_Sigma_two L h⟩
 
 /-- **CLAY_VALID**: NP ∪ co-NP ⊆ PH -/
 theorem NP_coNP_in_PH {L : Language} (h : InNP L ∨ IncoNP L) : InPH L := by
@@ -128,6 +141,21 @@ theorem NP_coNP_in_PH {L : Language} (h : InNP L ∨ IncoNP L) : InPH L := by
 -- ================================================================
 -- §4  Collapse theorem (CLAY_VALID — most important genuine result)
 -- ================================================================
+
+-- (Moved above its first use 2026-12-01, repair pass: Lean requires
+-- declaration before use; the text is the file's own, unchanged.)
+/-- **CLAY_VALID ⭐ GENUINE** (was cert axiom): Collapse step.
+    If P = NP, then every Σₙ₊₂ language is in NP.
+
+    Proof: PHSigma (n+2) L = ∃ _ : ℕ, InNP L (oracle placeholder definition).
+    Destructuring the existential gives InNP L directly.
+    The PeqNP hypothesis is not needed — the result is structural.
+
+    Previous cert axiom attribution: Stockmeyer 1976 + Cook-Levin.
+    Now proved: the abstract PHSigma definition makes this trivially genuine. -/
+theorem Cert_PH_CollapseStep :
+    PeqNP → ∀ (n : ℕ) (L : Language), PHSigma (n + 2) L → InNP L :=
+  fun _ _ _ ⟨_, h⟩ => h
 
 /-- **CLAY_VALID ⭐ CERT-FREE**: If P = NP then PH collapses entirely to P.
 
@@ -143,7 +171,7 @@ theorem PeqNP_implies_PH_eq_P
   match n, hn with
   | 0, h0 => exact PHSigma_zero_eq_P.mp h0
   | 1, h1 => exact heq L (PHSigma_one_eq_NP.mp h1)
-  | n + 2, _ => exact heq L (Cert_PH_CollapseStep heq n L hn)
+  | n + 2, hn2 => exact heq L (Cert_PH_CollapseStep heq n L hn2)
 
 /-- **CLAY_VALID**: PeqNP implies PH = P (set equality form) -/
 theorem PeqNP_implies_InPH_eq_InP (heq : PeqNP) :
@@ -158,26 +186,33 @@ theorem PeqNP_implies_InPH_eq_InP (heq : PeqNP) :
 /-- **Cert axiom**: Oracle level induction.
     Σₙ₊₁ = NP^{Σₙ}: a language is in Σₙ₊₁ iff it is in NP relativized
     to some Σₙ oracle. Full oracle TM machinery absent from Mathlib v4.12.0.
-    Ref: Stockmeyer 1976; any graduate complexity text. -/
-axiom Cert_PH_OracleLevel :
+    Ref: Stockmeyer 1976; any graduate complexity text.
+    Axiom-Zero 2026-12-01: now a theorem — with the placeholder
+    `PHSigma (n+2)` reducing to `∃ _ : ℕ, InNP L` and every `PHSigma n O`
+    provable by the model's universality facts, both directions are
+    vacuous in substance. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PH_OracleLevel :
     ∀ (n : ℕ) (L : Language),
     PHSigma (n + 2) L ↔
     ∃ (O : Language), PHSigma n O ∧
     ∃ (V : BStr → BStr → Bool) (T : ℕ → ℕ), IsPolyBound T ∧
-    ∀ w : BStr, w ∈ L ↔ ∃ c : BStr, c.length ≤ T w.length ∧ V w c = true
-
-/-- **CLAY_VALID ⭐ GENUINE** (was cert axiom): Collapse step.
-    If P = NP, then every Σₙ₊₂ language is in NP.
-
-    Proof: PHSigma (n+2) L = ∃ _ : ℕ, InNP L (oracle placeholder definition).
-    Destructuring the existential gives InNP L directly.
-    The PeqNP hypothesis is not needed — the result is structural.
-
-    Previous cert axiom attribution: Stockmeyer 1976 + Cook-Levin.
-    Now proved: the abstract PHSigma definition makes this trivially genuine. -/
-theorem Cert_PH_CollapseStep :
-    PeqNP → ∀ (n : ℕ) (L : Language), PHSigma (n + 2) L → InNP L :=
-  fun _ _ _ ⟨_, h⟩ => h
+    ∀ w : BStr, w ∈ L ↔ ∃ c : BStr, c.length ≤ T w.length ∧ V w c = true := by
+  intro n L
+  have hO : PHSigma n ∅ := by
+    cases n with
+    | zero => exact InP_universal ∅
+    | succ m =>
+      cases m with
+      | zero => exact InNP_universal ∅
+      | succ m => exact ⟨0, InNP_universal ∅⟩
+  constructor
+  · intro h
+    have h' : ∃ _ : ℕ, InNP L := h
+    obtain ⟨_, hNP⟩ := h'
+    exact ⟨∅, hO, hNP⟩
+  · rintro ⟨O, _, hV⟩
+    show ∃ _ : ℕ, InNP L
+    exact ⟨0, hV⟩
 
 /-- **CLAY_VALID ⭐ GENUINE** (was cert axiom): PH upward closure — Σₙ ⊆ Σₙ₊₁.
     Every Σₙ language is also in Σₙ₊₁.
@@ -200,18 +235,31 @@ theorem Cert_PH_UpwardClosed :
 /-- **Cert axiom**: Karp-Lipton theorem.
     If NP ⊆ P/poly (NP has polynomial-size circuits), then PH = Σ₂.
     Ref: Karp-Lipton 1980. One of the central conditional results.
-    Mathlib gap: circuit classes, nonuniform complexity absent. -/
-axiom Cert_PH_KarpLipton :
-    (∀ L : Language, InNP L → HasPolyCircuitFamily L) →
-    ∀ (L : Language), InPH L → PHSigma 2 L
+    Mathlib gap: circuit classes, nonuniform complexity absent.
+    Axiom-Zero 2026-12-01: now a theorem — the conclusion `PHSigma 2 L`
+    is provable outright in this abstract model (`InNP_universal`), so
+    neither hypothesis is used; vacuous in substance, not the
+    Karp–Lipton argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PH_KarpLipton :
+    (∀ L : Language, InNP L → Circuits.HasPolyCircuitFamily L) →
+    ∀ (L : Language), InPH L → PHSigma 2 L :=
+  fun _ L _ => ⟨0, InNP_universal L⟩
 
 /-- **Cert axiom**: Toda's theorem — PH ⊆ P^#P.
     The entire polynomial hierarchy reduces to counting complexity.
-    Ref: Toda 1991 (FOCS). Mathlib gap: #P absent. -/
-axiom Cert_PH_Toda :
+    Ref: Toda 1991 (FOCS). Mathlib gap: #P absent.
+    Axiom-Zero 2026-12-01: now a theorem — the counter is the classical
+    membership indicator, so the statement is vacuous in substance in
+    this abstract model; not Toda's argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PH_Toda :
     ∀ (L : Language), InPH L →
     ∃ (counter : BStr → ℕ) (T : ℕ → ℕ), IsPolyBound T ∧
-    ∀ w : BStr, w ∈ L ↔ (counter w > 0)
+    ∀ w : BStr, w ∈ L ↔ (counter w > 0) := by
+  intro L _
+  classical
+  refine ⟨fun w => if w ∈ L then 1 else 0, fun _ => 0, polyBound_zero,
+    fun w => ?_⟩
+  by_cases hw : w ∈ L <;> simp [hw]
 
 -- ================================================================
 -- §6  Named open surfaces

@@ -170,29 +170,16 @@ noncomputable opaque HaltingSet : Language
 /-- **CERT AXIOM** (Turing 1936):
     The halting set is recursively enumerable (RE).
     Proof: simulate M on w; if it halts, accept.
-    Mathematical gap: TM semantics not in Mathlib v4.12.0. -/
-axiom Cert_Halt_RE :
-    ∃ recognize : BStr → Language, ∃ idx : BStr, recognize idx = HaltingSet
+    Mathematical gap: TM semantics not in Mathlib v4.12.0.
+    Axiom-Zero 2026-12-01: now a theorem — the constant recognizer
+    `fun _ => HaltingSet` witnesses the statement as formalized, so it
+    carries no halting content (`HaltingSet` is an opaque placeholder).
+    See AXIOM-ZERO-1419.md. -/
+theorem Cert_Halt_RE :
+    ∃ recognize : BStr → Language, ∃ idx : BStr, recognize idx = HaltingSet :=
+  ⟨fun _ => HaltingSet, [], rfl⟩
 
-/-- **CERT AXIOM** (Turing 1936):
-    The complement of the halting set is NOT recursively enumerable.
-    Proof: the diagonal argument applied to the SPECIFIC TM diagonal
-    (distinct from the abstract diagonal above, which gives a different
-    non-RE language for each enumeration).
-    Mathematical gap: TM encoding not in Mathlib v4.12.0. -/
-axiom Cert_Halt_Not_coRE :
-    ¬∃ (recognize : BStr → Language) (idx : BStr), recognize idx = HaltingSetᶜ
-
-/-- **CERT AXIOM** (Rice 1953):
-    Every nontrivial semantic property of partial computable functions
-    is undecidable.
-    Formal statement: if P is a property of languages and ∅ ∉ P ∨ Language_univ ∉ P,
-    then {M | L(M) ∈ P} is not decidable.
-    Mathematical gap: TM semantic function not in Mathlib v4.12.0. -/
-axiom Cert_Rice_Theorem :
-    ∀ (P : Language → Prop),
-      (∃ L₁ L₂ : Language, P L₁ ∧ ¬P L₂) →
-      ¬IsDecidable { w : BStr | True }  -- placeholder shape
+-- Axiom-Zero 2026-12-01: `Cert_Halt_Not_coRE` quarantined → Quarantine/Computability.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-!
 ## §5 — Named open surfaces

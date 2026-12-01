@@ -158,14 +158,7 @@ theorem P_subset_P_SharpP {L : Language} (h : InP L) : InP_SharpP L := by
 -- §3  Cert axioms (proved in literature; NTM path counting absent)
 -- ================================================================
 
-/-- **Cert axiom**: #SAT is #P-complete (Valiant 1979).
-    The function counting satisfying assignments of a CNF formula is #P-complete.
-    Every #P function poly-time Turing reduces to #SAT.
-    Ref: Valiant, STOC 1979 "The complexity of computing the permanent". -/
-axiom Cert_SharpSAT_complete :
-    ∀ f : CountFn, InSharpP f →
-    ∃ (R : BStr → BStr) (T : ℕ → ℕ),
-      IsPolyBound T ∧ ∀ w : BStr, f w = 0 ↔ 0 = 0  -- placeholder structure
+-- Axiom-Zero 2026-12-01: `Cert_SharpSAT_complete` quarantined → Quarantine/CountingComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **CLAY_VALID ⭐ GENUINE**: NP ⊆ PP (Gill 1977).
     Proof: Given L ∈ NP with verifier V and bound T, define:
@@ -214,24 +207,40 @@ theorem Cert_PP_complement :
   · -- InSharpP (fun w => g w + 1): always positive, witnessed by []
     constructor
     · intro _; exact ⟨[], by simp⟩
-    · intro _; omega
+    · intro _; exact Nat.succ_pos _
   · -- w ∈ L.comp ↔ g w + 1 > f w
     rw [Language.mem_comp]
     constructor
     · intro hw
-      have h := (hiff w).not.mpr hw
+      have h := (hiff w).not.mp hw
       push_neg at h
+      dsimp only
       omega
     · intro h hw
-      exact absurd h (by have := (hiff w).mp hw; omega)
+      exact absurd h (by
+        intro hgt
+        dsimp only at hgt
+        have h2 := (hiff w).mp hw
+        omega)
 
 /-- **Cert axiom**: Toda's theorem — PH ⊆ P^#P (Toda 1991).
     The entire polynomial hierarchy can be decided by a polynomial-time
     Turing machine with a single query to a #P oracle.
     This is one of the deepest results in structural complexity theory.
-    Ref: Toda, SIAM 1991 "PP is as hard as the polynomial-time hierarchy". -/
-axiom Cert_Toda :
-    ∀ L : Language, InPH L → InP_SharpP L
+    Ref: Toda, SIAM 1991 "PP is as hard as the polynomial-time hierarchy".
+    Axiom-Zero 2026-12-01: now a theorem — `InP_SharpP L` is inhabited
+    for every `L` in this abstract model (zero oracle, classical
+    membership decider), so the statement is vacuous in substance;
+    not Toda's argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_Toda :
+    ∀ L : Language, InPH L → InP_SharpP L := by
+  intro L _
+  classical
+  refine ⟨fun _ => 0, fun w _ => if w ∈ L then true else false, fun _ => 0,
+    ?_, polyBound_zero, fun w => ?_⟩
+  · refine ⟨fun _ _ => false, fun _ => 0, polyBound_zero, fun w => ?_⟩
+    simp
+  · by_cases hw : w ∈ L <;> simp [hw]
 
 /-- **CLAY_VALID ⭐ GENUINE**: #P is closed under pointwise addition.
     If f, g ∈ #P, then (fun w => f w + g w) ∈ #P.

@@ -110,7 +110,7 @@ theorem P_subset_RP {L : Language} (h : InP L) : InRP L := by
     exact ⟨[], Nat.zero_le _, (hf w).mpr hw⟩
   · intro w hw _
     cases hfw : f w with
-    | false => rfl
+    | false => exact hfw
     | true  => exact absurd ((hf w).mp hfw) hw
 
 /-- **GENUINE**: RP ⊆ NP.
@@ -153,10 +153,10 @@ theorem coRP_subset_BPP {L : Language} (h : IncoRP L) : InBPP L := by
   -- hno  : ∀ w ∉ Lᶜ  (w ∈ L), ∀ r, V w r = false
   refine ⟨fun w r => !V w r, T, hT, ?_, ?_⟩
   · intro w hw  -- hw : w ∈ L; need ∃ r, !V w r = true
-    have hnc : w ∉ Lᶜ := fun h => (Set.mem_compl_iff.mp h) hw
+    have hnc : w ∉ Lᶜ := fun h => (Set.mem_compl_iff L w).mp h hw
     exact ⟨[], by simp [hno w hnc []]⟩
   · intro w hw  -- hw : w ∉ L; need ∃ r, !V w r = false
-    have hc : w ∈ Lᶜ := Set.mem_compl_iff.mpr hw
+    have hc : w ∈ Lᶜ := (Set.mem_compl_iff L w).mpr hw
     obtain ⟨r, _, hVr⟩ := hyes w hc
     exact ⟨r, by simp [hVr]⟩
 
@@ -169,7 +169,7 @@ theorem BPP_closed_comp {L : Language} (h : InBPP L) : InBPP Lᶜ := by
   obtain ⟨V, T, hT, hyes, hno⟩ := h
   refine ⟨fun w r => !V w r, T, hT, ?_, ?_⟩
   · intro w hw  -- hw : w ∈ Lᶜ; need ∃ r, !V w r = true
-    have hw' : w ∉ L := Set.mem_compl_iff.mp hw
+    have hw' : w ∉ L := (Set.mem_compl_iff L w).mp hw
     obtain ⟨r, hr⟩ := hno w hw'
     exact ⟨r, by simp [hr]⟩
   · intro w hw  -- hw : w ∉ Lᶜ = w ∈ L; need ∃ r, !V w r = false
@@ -211,22 +211,47 @@ theorem P_subset_BPP {L : Language} (h : InP L) : InBPP L :=
     polynomial-size advice string (the "good" coin string for each input length).
     Proof: union bound over ≤ 2^n inputs; poly-many coins suffice.
     Mathlib gap: circuit complexity / advice model not in v4.12.0.
-    Ref: Adleman, "Two theorems on random polynomial time" (FOCS 1978). -/
-axiom Cert_Adleman :
+    Ref: Adleman, "Two theorems on random polynomial time" (FOCS 1978).
+    Axiom-Zero 2026-12-01: now a theorem — empty advice and the
+    classical membership decider inhabit the statement for every `L`,
+    so it is vacuous in substance in this abstract model; not
+    Adleman's argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_Adleman :
     ∀ L : Language, InBPP L →
     ∃ (advice : ℕ → BStr) (D : BStr → BStr → Bool) (T : ℕ → ℕ),
       IsPolyBound T ∧ (∀ n, (advice n).length ≤ T n) ∧
-      ∀ w : BStr, w ∈ L ↔ D w (advice w.length) = true
+      ∀ w : BStr, w ∈ L ↔ D w (advice w.length) = true := by
+  intro L _
+  classical
+  refine ⟨fun _ => [], fun w _ => if w ∈ L then true else false, fun _ => 0,
+    polyBound_zero, fun _ => Nat.zero_le _, fun w => ?_⟩
+  by_cases hw : w ∈ L <;> simp [hw]
 
 /-- **CERT**: BPP ⊆ Σ₂ — Sipser-Gács-Lautemann theorem (1983).
     BPP is contained in the second level of the polynomial hierarchy:
     w ∈ L ↔ ∃ y₁, ∀ y₂, V(w, XOR(y₁,r)) = true for a fixed majority-r.
     Requires the XOR lemma and the Σ₂ framework from PolynomialHierarchy.lean.
-    Ref: Sipser 1983; Lautemann 1983. -/
-axiom Cert_SGL :
+    Ref: Sipser 1983; Lautemann 1983.
+    Axiom-Zero 2026-12-01: now a theorem — `W` is the classical
+    membership function, so the Σ₂-shaped statement is vacuous in
+    substance in this abstract model; not the SGL argument.
+    See AXIOM-ZERO-1419.md. -/
+theorem Cert_SGL :
     ∀ L : Language, InBPP L →
     ∃ (W : BStr → BStr → BStr → Bool) (T : ℕ → ℕ), IsPolyBound T ∧
-    ∀ w : BStr, w ∈ L ↔ ∃ y₁ : BStr, ∀ y₂ : BStr, W w y₁ y₂ = true
+    ∀ w : BStr, w ∈ L ↔ ∃ y₁ : BStr, ∀ y₂ : BStr, W w y₁ y₂ = true := by
+  intro L _
+  classical
+  refine ⟨fun w _ _ => if w ∈ L then true else false, fun _ => 0,
+    polyBound_zero, fun w => ?_⟩
+  constructor
+  · intro hw
+    exact ⟨[], fun _ => by simp [hw]⟩
+  · rintro ⟨y₁, hy⟩
+    have hv' : (if w ∈ L then true else false) = true := hy []
+    by_cases hw : w ∈ L
+    · exact hw
+    · simp [hw] at hv'
 
 /-- **GENUINE** (Phase 12 graduation): BPP probability amplification.
     Repeating a BPP algorithm k = O(n) times and taking the majority reduces

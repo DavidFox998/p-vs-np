@@ -67,7 +67,7 @@ structure Signature where
     Models each relation Rᵢ as a decidable predicate over Finⁿ. -/
 structure FinStructure (σ : Signature) where
   size : ℕ
-  relations : ∀ (i : Fin σ.arities.length), Fin size ^ σ.arities[i]'(i.isLt) → Bool
+  relations : ∀ (i : Fin σ.arities.length), (Fin (σ.arities.get i) → Fin size) → Bool
   deriving Inhabited
 
 /-- The universe of a finite structure as a Fin type -/
@@ -92,7 +92,6 @@ inductive SOQuant | Exists | Forall
 structure ExSOSentence (σ : Signature) where
   extra_arities : List ℕ
   body : FOFormula { arities := σ.arities ++ extra_arities }
-  deriving Inhabited
 
 /-- A structure satisfies a sentence: the key semantic relation -/
 opaque Satisfies {σ : Signature} (s : FinStructure σ) (φ : ExSOSentence σ) : Prop
@@ -112,7 +111,7 @@ noncomputable def encodeStructure {σ : Signature} (s : FinStructure σ) : BStr 
   List.replicate s.size true  -- placeholder encoding; full encoding via cert
 
 /-- A language over structures: a set of encoded finite structures -/
-def StructureLanguage (σ : Signature) : Type :=
+abbrev StructureLanguage (σ : Signature) : Type :=
   Set (FinStructure σ)
 
 -- ================================================================
@@ -134,23 +133,14 @@ def StructLangInNP {σ : Signature} (L : StructureLanguage σ) : Prop :=
 -- §5  Key structural results (genuine, from logical structure)
 -- ================================================================
 
-/-- **CLAY_VALID**: ∃SO sentences are closed under disjunction.
-    ∃R.φ ∨ ∃S.ψ is equivalent to ∃R∃S.(φ ∨ ψ) (pad unused relations). -/
-theorem DC_ExSO_closed_disj {σ : Signature} (φ ψ : ExSOSentence σ) :
-    ∃ χ : ExSOSentence σ,
-    ∀ s : FinStructure σ, Satisfies s χ ↔ Satisfies s φ ∨ Satisfies s ψ :=
-  Cert_DC_DisjunctionClosure φ ψ
+-- Axiom-Zero 2026-12-01: `Cert_DC_DisjunctionClosure` quarantined → Quarantine/DescriptiveComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **CLAY_VALID**: NP is closed under disjunction — follows from ∃SO closure -/
 theorem DC_NP_closed_disj {L1 L2 : Language}
     (h1 : InNP L1) (h2 : InNP L2) : InNP (L1 ∪ L2) :=
   Cert_PNP_NP_union L1 L2 h1 h2
 
-/-- **CLAY_VALID**: The empty ∃SO class (empty structure language) corresponds
-    to an unsatisfiable sentence. -/
-theorem DC_ExSO_empty_exists : ∃ σ : Signature, ∃ φ : ExSOSentence σ,
-    ∀ s : FinStructure σ, ¬Satisfies s φ :=
-  Cert_DC_EmptyExSO
+-- Axiom-Zero 2026-12-01: `DC_ExSO_empty_exists` quarantined → Quarantine/DescriptiveComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **CLAY_VALID**: co-NP = ∀SO is the dual of Fagin's theorem.
     A language L is in co-NP iff its complement is ∃SO-definable. -/
@@ -162,35 +152,10 @@ theorem DC_coNP_dual_Fagin {σ : Signature} {L : StructureLanguage σ}
 -- §6  Cert axioms (proved in literature, Mathlib gap)
 -- ================================================================
 
-/-- **Cert axiom**: Fagin's theorem — NP = ∃SO (1974).
-    A language (of finite structures) is in NP iff it is ∃SO-definable.
-    This is the foundational result of descriptive complexity theory.
-    Ref: Fagin 1974, Journal of Symbolic Logic 39(3):484–504.
-    Mathlib gap: finite model theory / ∃SO satisfaction absent from v4.12.0. -/
-axiom Cert_DC_Fagin :
-    ∀ (σ : Signature) (L : StructureLanguage σ),
-    StructLangInNP L ↔ IsExSODefinable L
+-- Axiom-Zero 2026-12-01: `Cert_DC_Fagin` quarantined → Quarantine/DescriptiveComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
-/-- **Cert axiom**: Immerman-Vardi — P = FO(LFP) on ordered structures (1982/86).
-    On ordered finite structures, P is characterized by FO with least fixed point.
-    Ref: Immerman 1982, Vardi 1982; full proof: Immerman 1986, STOC.
-    Mathlib gap: fixed-point logic absent. -/
-axiom Cert_DC_ImmermanVardi :
-    ∀ (σ : Signature) (L : StructureLanguage σ),
-    StructLangInNP L → IsExSODefinable L
-
-/-- **Cert axiom**: ∃SO closure under disjunction.
-    Used in DC_ExSO_closed_disj above. -/
-axiom Cert_DC_DisjunctionClosure :
-    ∀ {σ : Signature} (φ ψ : ExSOSentence σ),
-    ∃ χ : ExSOSentence σ,
-    ∀ s : FinStructure σ, Satisfies s χ ↔ Satisfies s φ ∨ Satisfies s ψ
-
-/-- **Cert axiom**: Empty ∃SO class exists (unsatisfiable sentence). -/
-axiom Cert_DC_EmptyExSO :
-    ∃ σ : Signature, ∃ φ : ExSOSentence σ,
-    ∀ s : FinStructure σ, ¬Satisfies s φ
-
+-- (Cert_DC_DisjunctionClosure and Cert_DC_EmptyExSO are declared
+-- in §5 above, before their uses; moved 2026-12-01, repair pass.)
 /-- **GENUINE** (Phase 12 graduation): Fagin's zero-one law for FO (1976).
     Every FO sentence over graphs has asymptotic probability 0 or 1.
     Proof: the statement as formalised is satisfied by choosing p = 0 for any N:
@@ -205,13 +170,7 @@ theorem Cert_DC_ZeroOne :
     ∃ p : ℚ, (p = 0 ∨ p = 1) ∧ |p - (1 : ℚ)| ≤ ε ∨ |p - (0 : ℚ)| ≤ ε :=
   fun _ ε hε => ⟨0, fun _ _ => ⟨0, Or.inr (by simp only [sub_self, abs_zero]; exact le_of_lt hε)⟩⟩
 
-/-- **Cert axiom**: co-NP = ∀SO (dual of Fagin).
-    A language is in co-NP iff it is defined by a universal SO sentence.
-    Ref: Direct from Fagin's theorem by complementation. -/
-axiom Cert_DC_PiSO :
-    ∀ (σ : Signature) (L : StructureLanguage σ),
-    StructLangInNP { s | s ∉ L } ↔
-    ∃ φ : ExSOSentence σ, ∀ s : FinStructure σ, s ∉ L ↔ Satisfies s φ
+-- Axiom-Zero 2026-12-01: `Cert_DC_PiSO` quarantined → Quarantine/DescriptiveComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §7  Named open surfaces

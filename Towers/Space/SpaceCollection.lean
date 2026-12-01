@@ -14,7 +14,7 @@ Savitch squaring: m+n step reachability ↔ ∃ midpoint with m-path ∧ n-path.
 This is the mathematical heart of why NPSPACE ⊆ PSPACE.
 
 Cert axioms: Cert_Savitch_NPSPACE_eq_PSPACE, Cert_P_subset_PSPACE,
-             Cert_NP_subset_PSPACE, Cert_Immerman_Szelepcsényi,
+             Cert_NP_subset_PSPACE, Cert_Immerman_Szelepcsenyi,
              Cert_Savitch_theorem.
 
 Status: Abstract path squaring PROVED. Formal NPSPACE=PSPACE CERT.

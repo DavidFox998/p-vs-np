@@ -91,7 +91,7 @@ restrict to n+1 ≥ 1 where the argument goes through cleanly.
 theorem PHDelta_self_complement_succ (n : ℕ) (L : Language) :
     PHDelta (n + 1) L ↔ PHDelta (n + 1) L.comp := by
   simp only [PHDelta, PHPi]
-  rw [Set.compl_compl]
+  simp only [Language.comp, compl_compl]
   exact And.comm
 
 /-!

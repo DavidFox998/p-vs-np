@@ -76,7 +76,7 @@ namespace TheoremaAureum.Towers.PvsNP.Certificate
 All theorems below have axiom footprint = {propext, Classical.choice, Quot.sound}.
 -/
 
-/-- **CLAY_VALID**: Core structural inclusions -/
+/- **CLAY_VALID**: Core structural inclusions -/
 section CoreStructural
 
 theorem cert_polyBound_zero : IsPolyBound (fun _ => 0) := polyBound_zero
@@ -110,35 +110,7 @@ This is TAUTOLOGICALLY TRUE: "IF SAT ∉ P AND SAT ∈ NP THEN P ≠ NP"
 is provable without any conjecture. The certificate is honest about this.
 -/
 
-/-- # PNP CLAY CERTIFICATE
-
-    Proves `PNP_ClayStatement` (P ≠ NP) given:
-    - SAT ∈ NP (proved — Cook 1971, Mathlib gap)
-    - SAT ∉ P  (⚠ THE CLAY CONJECTURE — not proved in the literature)
-
-    **Full axiom footprint:**
-    ```
-    propext, Classical.choice, Quot.sound    ← classical trio
-    Cert_PNP_SAT_NP                          ← proved (Cook 1971)
-    Cert_PNP_SAT_NPhard                      ← proved (Cook 1971)
-    Cert_PNP_Separation                      ← ⚠ OPEN CONJECTURE
-    ```
-
-    **Mathematical content:**
-    IF SAT ∉ P AND SAT ∈ NP THEN P ≠ NP.
-    This is tautologically true (logical consequence of definitions).
-
-    **What is NOT proved:**
-    SAT ∉ P itself. This remains completely open.
-
-    **Comparison with NS_CLAY_CERTIFICATE:**
-    NS cert axioms are proved results (Mathlib gaps only).
-    Cert_PNP_Separation IS the Clay conjecture. Not analogous.
-
-    **0 sorry. 0 sorryAx. 0 admit.**
-    **P ≠ NP LOCKED OPEN. No Clay prize claim.** -/
-theorem PNP_CLAY_CERTIFICATE_FORMAL : PNP_ClayStatement :=
-  PNP_CLAY_CERTIFICATE
+-- Axiom-Zero 2026-12-01: `PNP_CLAY_CERTIFICATE_FORMAL` quarantined → Quarantine/PvsNPCertificate.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §3  Certificate audit

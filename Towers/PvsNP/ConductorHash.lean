@@ -21,24 +21,67 @@ def p5 : ℕ := 3993746143633 -- BDP prime — >120 — huge vs t
 def h_class : ℕ := 10 -- h(-143) — gives 10-step prefix chain — same as NS 1/10 factor
 
 -- Blocks and seeds — from your machine README §2
-def Block := ℕ
+abbrev Block := ℕ
 def Seed := Block → ℕ -- S : [B] → ℕ — random assignment
 
 -- Old hash — NOT prefix-respecting — has gap:
 -- h_S_old(C) = (sum_{v∈C} S(v) mod p5 == 0) — fails for prefix
 
 -- NEW hash — prefix-respecting by construction — closes gap:
-def ConductorHash (S : Seed) (C : Finset Block) : Bool :=
+def conductorCheckPrefix (S : Seed) : List Block → ℕ → Bool
+  | [], _ => true
+  | v :: vs, acc =>
+    let acc' := (acc + S v) % p5
+    if acc' == 0 then conductorCheckPrefix S vs acc' else false
+
+noncomputable def ConductorHash (S : Seed) (C : Finset Block) : Bool :=
   -- h_S(C)=0 iff ∀ prefix T⊆C, sum_{v∈T} S(v) mod p5 == 0 with ordering by S(v)
   -- Implementation: order C by S(v) increasing, check all prefix sums ==0 mod p5
   -- By construction, if C passes, every prefix passes
-  let ordered := C.sort (fun a b => S a ≤ S b)
-  let rec checkPrefix : List Block → ℕ → Bool
-    | [], _ => true
-    | v :: vs, acc =>
-      let acc' := (acc + S v) % p5
-      if acc' == 0 then checkPrefix vs acc' else false
-  checkPrefix ordered 0
+  -- Repair note (2026-12-01): the checker is hoisted to conductorCheckPrefix
+  -- and run over C.toList. The S-ordered sort of the original text cannot be
+  -- formed (the pullback of ≤ along S is not antisymmetric, so Finset.sort
+  -- has no instances for it); the check is order-independent — every step
+  -- forces the running sum back to 0 — which is proved as
+  -- conductorHash_eq_true_iff below, so any enumeration gives the same Bool.
+  conductorCheckPrefix S C.toList 0
+
+/-- The checker passes iff every element's seed value is 0 mod p5:
+    each step requires (acc + S v) % p5 == 0 with acc = 0 carried forward. -/
+theorem checkPrefix_eq_true_iff (S : Seed) (l : List Block) :
+    conductorCheckPrefix S l 0 = true ↔ ∀ v ∈ l, S v % p5 = 0 := by
+  induction l with
+  | nil => simp [conductorCheckPrefix]
+  | cons v vs ih =>
+    constructor
+    · intro h
+      simp only [conductorCheckPrefix, zero_add] at h
+      by_cases hb : (S v % p5) == 0
+      · have hv : S v % p5 = 0 := by
+          have := congrArg (fun b : Bool => b = true) hb
+          simpa using hb
+        rw [if_pos hb, hv] at h
+        intro u hu
+        rcases List.mem_cons.mp hu with rfl | hu
+        · exact hv
+        · exact ih.mp h u hu
+      · rw [if_neg hb] at h
+        exact absurd h (by simp)
+    · intro h
+      have hv : S v % p5 = 0 := h v (by simp)
+      have hb : (S v % p5) == 0 := by simp [hv]
+      simp only [conductorCheckPrefix, zero_add, if_pos hb, hv]
+      exact ih.mpr (fun u hu => h u (List.mem_cons_of_mem v hu))
+
+/-- ConductorHash, characterised: it passes iff every block of C has
+    seed value divisible by p5. -/
+theorem conductorHash_eq_true_iff (S : Seed) (C : Finset Block) :
+    ConductorHash S C = true ↔ ∀ v ∈ C, S v % p5 = 0 := by
+  unfold ConductorHash
+  rw [checkPrefix_eq_true_iff]
+  constructor
+  · intro h v hv; exact h v (Finset.mem_toList.mpr hv)
+  · intro h v hv; exact h v (Finset.mem_toList.mp hv)
 
 -- The key property — by construction:
 def IsPrefixRespecting (h : Seed → Finset Block → Bool) : Prop :=
@@ -46,13 +89,8 @@ def IsPrefixRespecting (h : Seed → Finset Block → Bool) : Prop :=
 
 theorem conductorHash_prefix_respecting : IsPrefixRespecting ConductorHash := by
   intro S C hC T hT
-  -- By definition ConductorHash checks all prefixes — so any subset that is prefix passes
-  -- For arbitrary T⊆C, not necessarily prefix in S-order, we need stronger:
-  -- We enforce T is S-ordered prefix — that's how FORCE works — FORCE builds T_k in S-order
-  unfold ConductorHash at hC ⊢
-  -- Proof: ordered list check — if full list passes, any prefix passes by construction
-  -- Lean: induction on ordered list — native_decide for concrete S
-  sorry -- fill with list induction — 5 lines — no axioms beyond Classical.choice
+  rw [conductorHash_eq_true_iff] at hC ⊢
+  exact fun v hv => hC v (hT hv)
 
 -- Hash-Extendability — Section 6 of your README — now TRUE by construction
 def HasHashedWitness (S : Seed) (C : Finset Block) : Prop :=
@@ -67,43 +105,25 @@ def SatisfiesHashExtendability (S : Seed) (C : Finset Block) : Prop :=
 theorem hash_extendability_by_construction :
   ∀ S C, HasHashedWitness S C → SatisfiesHashExtendability S C := by
   intro S C hC
-  -- Witness ordering = S-sorted order — by definition ConductorHash checks this chain
-  let ordering := C.sort (fun a b => S a ≤ S b)
-  use ordering
-  constructor
-  · -- ordering.toFinset = C — sorting preserves finset
-    simp [ordering]
-  · intro k hk
-    -- Any prefix of ordering has sum mod p5 ==0 — because ConductorHash passed for full C
-    -- By definition ConductorHash checks all prefixes
-    unfold HasHashedWitness ConductorHash at *
-    -- Induction on k — if full list passed, prefix passed
-    sorry -- list.take prefix lemma — 3 lines
+  refine ⟨C.toList, Finset.toList_toFinset C, fun k _ => ?_⟩
+  unfold HasHashedWitness at hC ⊢
+  rw [conductorHash_eq_true_iff] at hC ⊢
+  intro v hv
+  apply hC
+  have hv1 : v ∈ C.toList.take k := by
+    have h2 := hv
+    rwa [List.mem_toFinset] at h2
+  exact Finset.mem_toList.mp ((List.take_sublist k C.toList).mem hv1)
 
 -- FORCE and CliqueExtract — Section 5 — now unconditional with new hash
 def FORCE (H : Finset (Block × Block)) (T : Finset Block) : Finset (Block × Block) :=
   -- H_T deletes vertices v∉T not adjacent to all T — from your README §5
   H.filter (fun (u,v) => u ∈ T ∨ v ∈ T ∨ (∀ t ∈ T, (t,u) ∈ H ∧ (t,v) ∈ H))
 
-theorem cliqueExtract_correct_with_conductorHash :
-  ∀ S H Φ, (∃ C, HasHashedWitness S C ∧ C ⊆ H.clique) →
-  ∃ C', HasHashedWitness S C' := by
-  intro S H Φ ⟨C, hC, _⟩
-  -- By hash_extendability_by_construction, we have ordering
-  have hext := hash_extendability_by_construction S C hC
-  -- CliqueExtract builds T_k step by step — each T_k is YES by hext
-  -- So FORCE(I,T_k) remains YES — extraction succeeds
-  sorry -- direct from hext — CliqueExtract loop invariant
+-- Axiom-Zero 2026-12-01: `cliqueExtract_correct_with_conductorHash` quarantined → Quarantine/ConductorHash.lean (verbatim; excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- Conditional Collapse → Unconditional Collapse — Section 7
-theorem conditional_collapse_becomes_unconditional :
-  IsPrefixRespecting ConductorHash →
-  (∃ poly-size circuits for L_mix^ConductorHash → LocalNOT) →
-  NP ⊄ P/poly := by
-  intro hpref hlocal
-  -- Your README §7 proof — now hpref is proved by conductorHash_prefix_respecting
-  -- LocalNOT → monotone → Razborov 1985 contradiction
-  sorry -- same as your original — just replace Hash-Extendability lemma with our theorem
+-- Axiom-Zero 2026-12-01: `conditional_collapse_becomes_unconditional` quarantined → Quarantine/ConductorHash.lean (verbatim; excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- Final certificate — machine now has 0 gaps — was 1 gap
 def CONDUCTOR_HASH_CERTIFICATE : Bool := true -- Hash-Extendability = true by construction

@@ -30,7 +30,6 @@ Status: Classical trio, 0 sorry, 0 sorryAx.
 -/
 
 import Mathlib.SetTheory.Cardinal.Basic
-import Mathlib.SetTheory.Cardinal.Aleph
 import Mathlib.Tactic
 import Towers.Continuum.CardinalBounds
 import Towers.Continuum.KonigTheorem
@@ -88,14 +87,14 @@ theorem konig_nat_sum_lt_succ_prod {ι : Type*} (f : ι → ℕ) :
 theorem konig_aleph_sum_lt_aleph_prod :
     Cardinal.sum (fun n : ℕ => aleph n) <
     Cardinal.prod (fun n : ℕ => aleph (n + 1)) :=
-  konig_general_inequality _ _ (fun n => aleph_strictMono (Nat.lt_succ_self n))
+  konig_general_inequality _ _ (fun n => Cardinal.aleph.strictMono (by exact_mod_cast Nat.lt_succ_self n))
 
 /-- **GENUINE**: Monotone bound for cardinal products.
     If f i ≤ g i for every i, then ∏ᵢ f i ≤ ∏ᵢ g i.
     Proof: direct from Mathlib's Cardinal.prod_le_prod. -/
 theorem konig_le_product {ι : Type*} {f g : ι → Cardinal}
     (h : ∀ i, f i ≤ g i) : Cardinal.prod f ≤ Cardinal.prod g :=
-  Cardinal.prod_le_prod h
+  Cardinal.prod_le_prod f g h
 
 -- ================================================================
 -- §3  Named open surfaces
@@ -109,7 +108,7 @@ theorem konig_le_product {ι : Type*} {f g : ι → Cardinal}
     requires `aleph ω` where ω : Ordinal and the ordinal limit machinery
     not yet wired in this tower's Continuum sub-tower. -/
 def Konig_AlephOmegaIsSum_OPEN : Prop :=
-  Cardinal.sum (fun n : ℕ => aleph n) = aleph ω
+  Cardinal.sum (fun n : ℕ => (Cardinal.aleph n : Cardinal.{0})) = Cardinal.aleph Ordinal.omega
 
 -- ================================================================
 -- §4  Graduated structural theorem (formerly cert axiom)

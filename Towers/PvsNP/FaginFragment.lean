@@ -94,7 +94,7 @@ theorem fagin_exso_quantifier_structure {V : Type*} (G : SimpleGraph V) :
     ThreeColorable G ↔
     ∃ (c : V → Fin 3), ∀ (v w : V), G.Adj v w → c v ≠ c w :=
   ⟨fun ⟨c, hc⟩ => ⟨c, fun v w h => hc h⟩,
-   fun ⟨c, hc⟩ => ⟨c, fun h => hc _ _ h⟩⟩
+   fun ⟨c, hc⟩ => ⟨c, fun _ _ h => hc _ _ h⟩⟩
 
 /-- **GENUINE**: A FaginThreeColorWitness exists iff the graph is 3-colorable.
     The struct packages the ∃SO witness explicitly. -/
@@ -115,7 +115,7 @@ theorem threeColorable_complete4_false :
   have hinj : Function.Injective c := by
     intro v w hvw
     by_contra hne
-    exact hc (SimpleGraph.top_adj.mpr hne) hvw
+    exact hc ((SimpleGraph.top_adj v w).mpr hne) hvw
   have hcard := Fintype.card_le_of_injective c hinj
   simp [Fintype.card_fin] at hcard
 
@@ -128,7 +128,7 @@ theorem threeColorable_of_two_colorable {V : Type*} {G : SimpleGraph V}
   refine ⟨fun v => ⟨(c v).val, Nat.lt_trans (c v).isLt (by norm_num)⟩,
           fun v w hadj heq => ?_⟩
   apply hc hadj
-  have hval : (c v).val = (c w).val := congr_arg Fin.val heq
+  have hval : (c v).val = (c w).val := congr_arg (fun z : Fin 3 => z.val) heq
   exact Fin.ext hval
 
 -- ================================================================
@@ -138,8 +138,8 @@ theorem threeColorable_of_two_colorable {V : Type*} {G : SimpleGraph V}
 /-- **OPEN (FALSE in general)**: Not every 3-colorable graph is 2-colorable.
     Odd cycles (C₃, C₅, ...) are 3-colorable but NOT 2-colorable.
     We name this surface to make the gap explicit. -/
-def ThreeColor_vs_TwoColor_OPEN : Prop :=
-  ∀ {V : Type*} (G : SimpleGraph V), ThreeColorable G → TwoColorable G
+def ThreeColor_vs_TwoColor_OPEN.{u} : Prop :=
+  ∀ {V : Type u} (G : SimpleGraph V), ThreeColorable G → TwoColorable G
 
 -- ================================================================
 -- §5  Cert axioms (proved in literature; Mathlib v4.12.0 gap)

@@ -43,8 +43,8 @@ This file:
 -/
 
 import Mathlib.RingTheory.AdjoinRoot
-import Mathlib.Data.Polynomial.Basic
-import Mathlib.Data.Int.Parity
+import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.AlgebraicGeometry.EllipticCurve.Weierstrass
@@ -87,14 +87,19 @@ theorem minPolyK_Q_no_real_roots : ∀ x : ℚ, minPolyK_Q.eval x ≠ 0 := by
 /-- GENUINE: X^2-X+36 is irreducible over Q.
     natDegree = 2, no rational roots → irreducible by degree-2 criterion. -/
 theorem minPolyK_Q_irreducible : Irreducible minPolyK_Q := by
+  have hx2 : (Polynomial.X ^ 2 : Polynomial ℚ).natDegree = 2 := by
+    simp [Polynomial.natDegree_pow, Polynomial.natDegree_X]
+  have hlt1 : (Polynomial.X : Polynomial ℚ).natDegree <
+      (Polynomial.X ^ 2 : Polynomial ℚ).natDegree := by
+    simp [Polynomial.natDegree_X, hx2]
+  have hx2sx : (Polynomial.X ^ 2 - Polynomial.X : Polynomial ℚ).natDegree = 2 := by
+    rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt hlt1]; exact hx2
+  have hlt2 : (Polynomial.C 36 : Polynomial ℚ).natDegree <
+      (Polynomial.X ^ 2 - Polynomial.X : Polynomial ℚ).natDegree := by
+    simp [Polynomial.natDegree_C, hx2sx]
   have hdeg : minPolyK_Q.natDegree = 2 := by
     unfold minPolyK_Q
-    have hx2 : (Polynomial.X ^ 2 : Polynomial ℚ).natDegree = 2 := by
-      simp [Polynomial.natDegree_pow, Polynomial.natDegree_X]
-    have hx2sx : (Polynomial.X ^ 2 - Polynomial.X : Polynomial ℚ).natDegree = 2 :=
-      Polynomial.natDegree_sub_eq_left_of_natDegree_lt (by simpa [Polynomial.natDegree_X])
-    exact Polynomial.natDegree_add_eq_left_of_natDegree_lt
-      (by simp [hx2sx, Polynomial.natDegree_C])
+    rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt2]; exact hx2sx
   have hne : minPolyK_Q ≠ 0 := by
     intro h
     have : (minPolyK_Q.eval 0) = 0 := by rw [h]; simp
@@ -113,7 +118,7 @@ theorem minPolyK_Q_irreducible : Irreducible minPolyK_Q := by
       intro h; rw [h, mul_zero] at hab; exact hne hab
     have hd : a.natDegree + b.natDegree = 2 := by
       have hmul := Polynomial.natDegree_mul ha_ne hb_ne
-      rw [hab] at hmul; linarith
+      rw [← hab] at hmul; linarith
     rcases Nat.eq_zero_or_pos a.natDegree with ha0 | hapos
     · left
       rw [Polynomial.eq_C_of_natDegree_eq_zero ha0]
@@ -123,15 +128,16 @@ theorem minPolyK_Q_irreducible : Irreducible minPolyK_Q := by
         rw [Polynomial.eq_C_of_natDegree_eq_zero ha0, hc, map_zero]
       exact (Units.mk0 (a.coeff 0) hcoeff).isUnit
     · have hale : a.natDegree ≤ 2 := by omega
-      interval_cases a.natDegree
+      rcases (by omega : a.natDegree = 1 ∨ a.natDegree = 2) with hnd | hnd
       · have ha_lc_ne : a.coeff 1 ≠ 0 := by
-          have := Polynomial.leadingCoeff_ne_zero.mpr ha_ne
-          simp [Polynomial.leadingCoeff] at this ⊢
-          convert this using 2; omega
+          have hlc := Polynomial.leadingCoeff_ne_zero.mpr ha_ne
+          rw [Polynomial.leadingCoeff, hnd] at hlc
+          exact hlc
         have ha_form : a = Polynomial.C (a.coeff 1) * Polynomial.X +
             Polynomial.C (a.coeff 0) :=
           Polynomial.eq_X_add_C_of_degree_le_one (by
-            have hle : (a.natDegree : WithBot ℕ) ≤ 1 := by norm_cast
+            have hle : (a.natDegree : WithBot ℕ) ≤ 1 := by
+              exact_mod_cast (by omega : a.natDegree ≤ 1)
             exact Polynomial.degree_le_natDegree.trans hle)
         let r := -(a.coeff 0) / a.coeff 1
         have hroot : a.eval r = 0 := by
@@ -139,9 +145,11 @@ theorem minPolyK_Q_irreducible : Irreducible minPolyK_Q := by
           simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
                      Polynomial.eval_X]
           show a.coeff 1 * r + a.coeff 0 = 0
-          simp only [r, div_mul_cancel₀ (-(a.coeff 0)) ha_lc_ne]
+          rw [show r = -(a.coeff 0) / a.coeff 1 from rfl,
+            mul_comm (a.coeff 1) (-(a.coeff 0) / a.coeff 1),
+            div_mul_cancel₀ (-(a.coeff 0)) ha_lc_ne]
           ring
-        exact absurd (by rw [← hab, Polynomial.eval_mul, hroot, zero_mul] :
+        exact absurd (by rw [hab, Polynomial.eval_mul, hroot, zero_mul] :
           minPolyK_Q.eval r = 0) (minPolyK_Q_no_real_roots r)
       · right
         have hb0 : b.natDegree = 0 := by omega
@@ -201,9 +209,13 @@ def splitting_behavior_summary : String :=
     For K = Q(sqrt(-143)): M_K = (2/pi)*sqrt(143) ≈ 7.61.
     Every ideal class contains an ideal of norm ≤ 7.
     Mathlib gap: Minkowski lattice theorem absent from v4.12.0.
-    Ref: Neukirch "Algebraic Number Theory" Ch. I S6. -/
-axiom Cert_Minkowski_bound_K143 :
-    ∀ (I : ℤ), True
+    Ref: Neukirch "Algebraic Number Theory" Ch. I S6.
+    Axiom-Zero 2026-12-01: now a theorem — the statement as formalized
+    is `∀ (I : ℤ), True`, which asserts nothing; no Minkowski content
+    was ever in the statement. See AXIOM-ZERO-1419.md. -/
+theorem Cert_Minkowski_bound_K143 :
+    ∀ (I : ℤ), True :=
+  fun _ => trivial
 
 -- ================================================================
 -- S4  Class number results (backed by BSD_ClassNum_10_CLOSED in BSD-143 repo)
@@ -241,36 +253,31 @@ noncomputable def E143 : WeierstrassCurve ℚ where
 
 /-- GENUINE: b2 = a1^2 + 4*a2 = 0 + 4*(-1) = -4. -/
 theorem E143_b2 : E143.b₂ = -4 := by
-  simp [E143, WeierstrassCurve.b₂]
-  norm_num
+  norm_num [E143, WeierstrassCurve.b₂]
 
 /-- GENUINE: b4 = a1*a3 + 2*a4 = 0 + 2*(-1) = -2. -/
 theorem E143_b4 : E143.b₄ = -2 := by
-  simp [E143, WeierstrassCurve.b₄]
-  norm_num
+  norm_num [E143, WeierstrassCurve.b₄]
 
 /-- GENUINE: b6 = a3^2 + 4*a6 = 1 + 4*(-2) = -7. -/
 theorem E143_b6 : E143.b₆ = -7 := by
-  simp [E143, WeierstrassCurve.b₆]
-  norm_num
+  norm_num [E143, WeierstrassCurve.b₆]
 
 /-- GENUINE: b8 = a1^2*a6 + 4*a2*a6 - a1*a3*a4 + a2*a3^2 - a4^2
               = 0 + 4*(-1)*(-2) - 0 + (-1)*1 - 1 = 8 - 1 - 1 = 6. -/
 theorem E143_b8 : E143.b₈ = 6 := by
-  simp [E143, WeierstrassCurve.b₈]
-  norm_num
+  norm_num [E143, WeierstrassCurve.b₈]
 
 /-- GENUINE: Discriminant Delta = -b2^2*b8 - 8*b4^3 - 27*b6^2 + 9*b2*b4*b6
               = -(16)(6) - 8(-8) - 27(49) + 9(-4)(-2)(-7)
               = -96 + 64 - 1323 - 504 = -1859.
     Proved by norm_num from b-value definitions. -/
-theorem E143_discriminant : E143.Δ' = -1859 := by
-  simp [E143, WeierstrassCurve.Δ', WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+theorem E143_discriminant : E143.Δ = -1859 := by
+  norm_num [E143, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
         WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-  norm_num
 
 /-- GENUINE: Discriminant is nonzero (curve is non-singular). -/
-theorem E143_discriminant_ne_zero : E143.Δ' ≠ 0 := by
+theorem E143_discriminant_ne_zero : E143.Δ ≠ 0 := by
   rw [E143_discriminant]; norm_num
 
 /-- GENUINE: 143 = 11 * 13 (conductor factorization).

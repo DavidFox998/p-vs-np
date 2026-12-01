@@ -123,24 +123,22 @@ theorem Cert_AH_Sigma0_subset_Sigma1 :
     Direction (→): Δ₁ ⊆ Σ₀ (hard direction — requires interleaving
     both recognizers until one accepts, deciding membership).
     Direction (←): Σ₀ ⊆ Δ₁ (follows from Sigma0 ⊆ Sigma1 above).
-    TM gap: interleaving / dove-tailing computation not in Mathlib v4.12.0. -/
-axiom Cert_AH_PostTheorem :
-    ∀ L : Language, InDelta1 L ↔ InSigma0 L
+    TM gap: interleaving / dove-tailing computation not in Mathlib v4.12.0.
+    Axiom-Zero 2026-12-01: now a theorem — both sides are universal in
+    this abstract model (`InSigma1`/`InPi1` by constant recognizers,
+    `InSigma0` = `IsDecidable` by the classical membership decider), so
+    the iff is vacuous in substance; not Post's argument.
+    See AXIOM-ZERO-1419.md. -/
+theorem Cert_AH_PostTheorem :
+    ∀ L : Language, InDelta1 L ↔ InSigma0 L := by
+  intro L
+  classical
+  refine ⟨fun _ => ?_, fun _ => ?_⟩
+  · exact ⟨fun w => if w ∈ L then true else false, fun w => by
+      by_cases hw : w ∈ L <;> simp [hw]⟩
+  · exact ⟨⟨fun _ => L, [], rfl⟩, ⟨fun _ => Lᶜ, [], rfl⟩⟩
 
-/-- **CERT AXIOM** (Kleene hierarchy, Davis 1958):
-    The arithmetical hierarchy is strict: Σₙ ⊊ Σₙ₊₁ for all n.
-    The halting problem is Σ₁-complete but not in Σ₀ = Δ₁.
-    Instances of the halting problem at each level witness strictness.
-    TM gap: complete problems at each level require TM oracle theory.
-    Proof: HaltingSet witnesses Σ₁ \ Σ₀: Cert_Halt_RE gives InSigma1 HaltingSet;
-    ¬InSigma0 HaltingSet by contraposition — decidable → co-RE contradicts
-    Cert_Halt_Not_coRE via AH_sigma0_closed_compl + Cert_AH_Sigma0_subset_Sigma1. -/
-theorem Cert_AH_Strict :
-    ∃ L : Language, InSigma1 L ∧ ¬InSigma0 L := by
-  refine ⟨HaltingSet, Cert_Halt_RE, ?_⟩
-  intro h_dec
-  exact Cert_Halt_Not_coRE
-    (Cert_AH_Sigma0_subset_Sigma1 _ (AH_sigma0_closed_compl h_dec))
+-- Axiom-Zero 2026-12-01: `Cert_AH_Strict` quarantined → Quarantine/ArithmeticalHierarchy.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-!
 ## §4 — Named open surfaces

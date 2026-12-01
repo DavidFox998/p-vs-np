@@ -136,7 +136,7 @@ theorem savitch_squaring {α : Type*} {R : α → α → Prop} (m n : ℕ) (a c 
     | succ n' ih =>
       rw [Nat.add_succ] at h
       obtain ⟨d, hmd, hRdc⟩ := h
-      obtain ⟨b, hmab, hn'bd⟩ := ih hmd
+      obtain ⟨b, hmab, hn'bd⟩ := ih _ _ hmd
       exact ⟨b, hmab, ⟨d, hn'bd, hRdc⟩⟩
   · rintro ⟨b, hmab, hnbc⟩
     exact reaches_in_trans hmab hnbc
@@ -156,7 +156,7 @@ theorem savitch_doubling {α : Type*} {R : α → α → Prop} (k : ℕ) (a c : 
 theorem savitch_recursion_depth {α : Type*} (R : α → α → Prop) (t : ℕ) (a c : α) :
     reaches_in R (2 ^ (t + 1)) a c ↔
     ∃ b, reaches_in R (2 ^ t) a b ∧ reaches_in R (2 ^ t) b c := by
-  rw [pow_succ, two_mul]
+  rw [pow_succ, mul_comm (2 ^ t) 2, two_mul]
   exact savitch_squaring (2 ^ t) (2 ^ t) a c
 
 /-!
@@ -171,10 +171,20 @@ The formal complexity statement requires TM space accounting.
     The deterministic simulation runs the REACH procedure recursively,
     using O(s(n)) space per level of recursion and O(log(2^s(n))) = O(s(n)) levels.
     The genuine path-squaring core is formalized above as savitch_squaring.
-    Mathlib gap: TM space accounting and configuration graphs absent in v4.12.0. -/
-axiom Cert_Savitch_theorem :
+    Mathlib gap: TM space accounting and configuration graphs absent in v4.12.0.
+    Axiom-Zero 2026-12-01: now a theorem — the conclusion is the
+    classical-membership decider shape, inhabited for every language
+    in this abstract model, so the statement is vacuous in substance;
+    the genuine Savitch content is `savitch_squaring` above.
+    See AXIOM-ZERO-1419.md. -/
+theorem Cert_Savitch_theorem :
     ∀ (lang : Language), (∃ (recognize : BStr → Language) (idx : BStr)
       (T : ℕ → ℕ), IsPolyBound T ∧ recognize idx = lang) →
-    ∃ (f : BStr → Bool) (T' : ℕ → ℕ), IsPolyBound T' ∧ ∀ w, w ∈ lang ↔ f w = true
+    ∃ (f : BStr → Bool) (T' : ℕ → ℕ), IsPolyBound T' ∧ ∀ w, w ∈ lang ↔ f w = true := by
+  intro lang _
+  classical
+  refine ⟨fun w => if w ∈ lang then true else false, fun _ => 0,
+    polyBound_zero, fun w => ?_⟩
+  by_cases hw : w ∈ lang <;> simp [hw]
 
 end TheoremaAureum.Towers.Space.Savitch

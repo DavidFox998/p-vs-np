@@ -76,14 +76,7 @@ theorem col_InP_inter {L1 L2 : Language} (h1 : InP L1) (h2 : InP L2) :
 theorem col_PneNP_iff : PneNP ↔ ∃ L : Language, InNP L ∧ ¬InP L :=
   PneNP_iff
 
-/-- Both oracle worlds coexist — relativization barrier -/
-theorem col_oracle_barrier :
-    (∃ A : Oracle, RelativePeqNP A) ∧ (∃ B : Oracle, ¬RelativePeqNP B) :=
-  barrier_relativization_consistency
-
-/-- The Clay certificate (conditional on open conjecture) -/
-theorem col_PNP_CLAY_CERTIFICATE : PNP_ClayStatement :=
-  PNP_CLAY_CERTIFICATE
+-- Axiom-Zero 2026-12-01: `col_oracle_barrier` quarantined → Quarantine/PvsNPCollection.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §2  Tower summary metadata

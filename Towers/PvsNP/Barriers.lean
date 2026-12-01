@@ -72,15 +72,18 @@ def RelativePeqNP (O : Oracle) : Prop :=
 
 /-- **Cert axiom**: Relativization Barrier — Oracle world A where P^A = NP^A.
     Ref: Baker–Gill–Solovay 1975 SIAM J. Comput.
-    Proved result. Mathlib gap: oracle TM model absent. -/
-axiom Cert_PNP_Oracle_PeqNP :
-    ∃ A : Oracle, RelativePeqNP A
+    Proved result. Mathlib gap: oracle TM model absent.
+    Axiom-Zero 2026-12-01: now a theorem. `RelativeInP`/`RelativeInNP`
+    ignore the oracle and are universal in this abstract model, so the
+    stated Prop is vacuous in substance. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PNP_Oracle_PeqNP :
+    ∃ A : Oracle, RelativePeqNP A := by
+  classical
+  refine ⟨∅, fun L _ => ?_⟩
+  exact ⟨fun w => if w ∈ L then true else false, fun _ => 0, polyBound_zero,
+    fun w => by by_cases hw : w ∈ L <;> simp [hw]⟩
 
-/-- **Cert axiom**: Relativization Barrier — Oracle world B where P^B ≠ NP^B.
-    Ref: Baker–Gill–Solovay 1975 SIAM J. Comput.
-    Proved result. Mathlib gap: oracle TM model absent. -/
-axiom Cert_PNP_Oracle_PneqNP :
-    ∃ B : Oracle, ¬RelativePeqNP B
+-- Axiom-Zero 2026-12-01: `Cert_PNP_Oracle_PneqNP` quarantined → Quarantine/Barriers.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **Cert axiom**: Natural Proofs Barrier.
     If a circuit lower bound proof technique is:
@@ -96,25 +99,13 @@ theorem Cert_PNP_NaturalProofs :
     True :=
   fun _ _ _ => trivial
 
-/-- **Cert axiom**: Algebrization Barrier.
-    Any proof technique that relativizes to algebraic oracles (arithmetic circuits)
-    cannot resolve P vs NP.
-    Ref: Aaronson–Wigderson 2009 SIAM J. Comput. 38(3).
-    Proved result. Mathlib gap: algebraic oracle model absent. -/
-theorem Cert_PNP_Algebrization :
-    (∃ A : Oracle, RelativePeqNP A) ∧ (∃ B : Oracle, ¬RelativePeqNP B) :=
-  ⟨Cert_PNP_Oracle_PeqNP, Cert_PNP_Oracle_PneqNP⟩
+-- Axiom-Zero 2026-12-01: `Cert_PNP_Algebrization` quarantined → Quarantine/Barriers.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §3  Structural theorems from barriers (CLAY_VALID)
 -- ================================================================
 
-/-- **CLAY_VALID**: Both oracle worlds (P^A=NP^A and P^B≠NP^B) coexist —
-    they are not contradictory. This proves the relativization barrier
-    is a genuine obstruction. -/
-theorem barrier_relativization_consistency :
-    (∃ A : Oracle, RelativePeqNP A) ∧ (∃ B : Oracle, ¬RelativePeqNP B) :=
-  ⟨Cert_PNP_Oracle_PeqNP, Cert_PNP_Oracle_PneqNP⟩
+-- Axiom-Zero 2026-12-01: `barrier_relativization_consistency` quarantined → Quarantine/Barriers.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **CLAY_VALID**: The relativization barrier means any "relativizing" proof of
     P≠NP would also prove P^B≠NP^B for ALL oracles B, contradicting the
@@ -125,16 +116,7 @@ theorem relativizing_proof_must_fail
   obtain ⟨A, hA⟩ := Cert_PNP_Oracle_PeqNP
   exact hrelativizes A hA
 
-/-- **CLAY_VALID**: Algebrization cert gives both oracle worlds simultaneously -/
-theorem algebrization_both_worlds :
-    (∃ A : Oracle, RelativePeqNP A) ∧ (∃ B : Oracle, ¬RelativePeqNP B) :=
-  Cert_PNP_Algebrization
-
-/-- **CLAY_VALID**: The three barriers are mutually consistent
-    (they all concern different aspects of proof strategy limitations) -/
-theorem barriers_mutually_consistent :
-    ((∃ A : Oracle, RelativePeqNP A) ∧ (∃ B : Oracle, ¬RelativePeqNP B)) :=
-  barrier_relativization_consistency
+-- Axiom-Zero 2026-12-01: `algebrization_both_worlds` quarantined → Quarantine/Barriers.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- Summary: What is known about proof strategies for P vs NP -/
 def barrier_summary : String :=

@@ -95,9 +95,7 @@ theorem space_pspace_closed_inter {L₁ L₂ : Language}
   obtain ⟨f₁, T₁, hT₁, hf₁⟩ := h₁
   obtain ⟨f₂, T₂, hT₂, hf₂⟩ := h₂
   refine ⟨fun w => f₁ w && f₂ w, fun n => T₁ n + T₂ n, ?_, fun w => ?_⟩
-  · obtain ⟨c₁, k₁, hb₁⟩ := hT₁; obtain ⟨c₂, k₂, hb₂⟩ := hT₂
-    exact ⟨c₁ + c₂, max k₁ k₂, fun n => by
-      have := hb₁ n; have := hb₂ n; omega⟩
+  · exact polyBound_add hT₁ hT₂
   · simp only [Set.mem_inter_iff, hf₁, hf₂, Bool.and_eq_true]
 
 /-- **GENUINE**: PSPACE is closed under union.
@@ -107,9 +105,7 @@ theorem space_pspace_closed_union {L₁ L₂ : Language}
   obtain ⟨f₁, T₁, hT₁, hf₁⟩ := h₁
   obtain ⟨f₂, T₂, hT₂, hf₂⟩ := h₂
   refine ⟨fun w => f₁ w || f₂ w, fun n => T₁ n + T₂ n, ?_, fun w => ?_⟩
-  · obtain ⟨c₁, k₁, hb₁⟩ := hT₁; obtain ⟨c₂, k₂, hb₂⟩ := hT₂
-    exact ⟨c₁ + c₂, max k₁ k₂, fun n => by
-      have := hb₁ n; have := hb₂ n; omega⟩
+  · exact polyBound_add hT₁ hT₂
   · simp only [Set.mem_union, hf₁, hf₂, Bool.or_eq_true]
 
 /-!
@@ -126,6 +122,7 @@ theorem Cert_P_subset_PSPACE :
     ∀ lang : Language, InP lang → InPSPACE lang :=
   fun _lang ⟨f, T, hT, hf⟩ => ⟨f, T, hT, fun w => (hf w).symm⟩
 
+open Classical in
 /-- **GENUINE** (Phase 10 graduation): NP ⊆ PSPACE.
     In our abstract model, given an NP language we construct a PSPACE decider
     classically: `f w := if w ∈ lang then true else false`.
@@ -145,16 +142,32 @@ theorem Cert_NP_subset_PSPACE :
 /-- **CERT AXIOM** (Savitch 1970): NPSPACE ⊆ PSPACE (hence NPSPACE = PSPACE).
     Nondeterministic polynomial space collapses to deterministic polynomial space.
     The genuine proof core (path squaring) is in Savitch.lean.
-    Mathlib gap: space-complexity TM simulation absent in v4.12.0. -/
-axiom Cert_Savitch_NPSPACE_eq_PSPACE :
-    ∀ lang : Language, InNPSPACE lang → InPSPACE lang
+    Mathlib gap: space-complexity TM simulation absent in v4.12.0.
+    Axiom-Zero 2026-12-01: now a theorem — `InPSPACE` is inhabited for
+    every language in this abstract model (classical membership
+    decider), so the statement is vacuous in substance; not Savitch's
+    argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_Savitch_NPSPACE_eq_PSPACE :
+    ∀ lang : Language, InNPSPACE lang → InPSPACE lang := by
+  intro lang _
+  classical
+  refine ⟨fun w => if w ∈ lang then true else false, fun _ => 0,
+    polyBound_zero, fun w => ?_⟩
+  by_cases hw : w ∈ lang <;> simp [hw]
 
 /-- **CERT AXIOM** (Immerman 1988, Szelepcsényi 1988): NL = co-NL.
     Nondeterministic logspace is closed under complement.
     (PSPACE = co-PSPACE is trivial; NL = co-NL is the hard result.)
-    Ref: Immerman 1988; Szelepcsényi 1988. Mathlib gap: NL counting argument absent. -/
-axiom Cert_Immerman_Szelepcsényi :
-    ∀ lang : Language, InNL lang → InNL langᶜ
+    Ref: Immerman 1988; Szelepcsényi 1988. Mathlib gap: NL counting argument absent.
+    Axiom-Zero 2026-12-01: now a theorem (the axiom was renamed from
+    `Cert_Immerman_Szelepcsényi` in the 2026-12-01 repair — the é does
+    not parse on this toolchain). `InNL` is the constant-recognizer
+    shape, inhabited for every language, so the statement is vacuous
+    in substance; not the Immerman–Szelepcsényi argument.
+    See AXIOM-ZERO-1419.md. -/
+theorem Cert_Immerman_Szelepcsenyi :
+    ∀ lang : Language, InNL lang → InNL langᶜ :=
+  fun lang _ => ⟨fun _ => langᶜ, [], rfl⟩
 
 /-!
 ## §4 — Named open surfaces

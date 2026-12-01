@@ -70,16 +70,7 @@ def EFPosition.extend {n j : ℕ} (pos : EFPosition n j)
     (a : Fin n) (b : Fin n) : EFPosition n (j + 1) :=
   ⟨Fin.snoc pos.moveA a, Fin.snoc pos.moveB b⟩
 
-/-- A **partial isomorphism** between two structures (Fin n → Bool versions):
-    the chosen elements respect the relation structure. -/
-def IsPartialIso {σ : Signature} (A B : FinStructure σ)
-    (pos : EFPosition (max A.size B.size) k) : Prop :=
-  ∀ i : Fin σ.arities.length,
-    ∀ args : Fin σ.arities[i]'i.isLt → Fin k,
-      let aArgs := fun j => (pos.moveA (args j)).val % A.size
-      let bArgs := fun j => (pos.moveB (args j)).val % B.size
-      A.relations i (fun j => ⟨aArgs j, Nat.mod_lt _ (Nat.pos_of_ne_zero (by omega))⟩) =
-      B.relations i (fun j => ⟨bArgs j, Nat.pos_of_ne_zero (by omega)⟩)
+-- Axiom-Zero 2026-12-01: `IsPartialIso` quarantined → Quarantine/EFGames.lean (verbatim; excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **Duplicator wins** the 0-round EF game trivially:
     with no moves left, the empty partial map is always an isomorphism. -/
@@ -114,17 +105,7 @@ theorem efEquiv_refl (σ : Signature) (A : FinStructure σ) (k : ℕ) :
     intro aMove
     exact ⟨aMove, fun aMove' => ⟨aMove', ih⟩⟩
 
-/-- **GENUINE ⭐**: EFEquiv is symmetric — if A ≡_k B then B ≡_k A. -/
-theorem efEquiv_symm {σ : Signature} {A B : FinStructure σ} {k : ℕ}
-    (h : EFEquiv σ A B k) : EFEquiv σ B A k := by
-  induction k with
-  | zero => exact trivial
-  | succ k ih =>
-    intro bMove
-    obtain ⟨aMatch, haMatch⟩ := h bMove
-    exact ⟨aMatch, fun bMove' => by
-      obtain ⟨aMatch', haMatch'⟩ := haMatch bMove'
-      exact ⟨aMatch', ih haMatch'⟩⟩
+-- Axiom-Zero 2026-12-01: `efEquiv_symm` quarantined → Quarantine/EFGames.lean (verbatim; excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **GENUINE ⭐**: Monotonicity — EF equivalence weakens with fewer rounds.
     If A ≡_{k+1} B then A ≡_k B (more rounds = more power for Spoiler). -/

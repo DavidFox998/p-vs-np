@@ -37,7 +37,7 @@ No Clay claim.
 ================================================================
 -/
 
-import Mathlib.Data.Rat.Basic
+import Mathlib.Data.Rat.Defs
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic
 import Towers.PvsNP.Complexity
@@ -108,7 +108,10 @@ theorem approx_ratio_trans {r s : ℝ} (hr : 1 ≤ r) (hs : 1 ≤ s) :
     The PTAS at ε=1 gives a 2-approximation algorithm. -/
 theorem approx_ptas_is_apx {P : OptProblem} (h : HasPTAS P) : InAPX P := by
   obtain ⟨A, _, _, hrat⟩ := h 1 one_pos
-  exact ⟨2, by norm_num, A, hrat⟩
+  refine ⟨2, by norm_num, A, ?_⟩
+  have h2 : (2:ℝ) = 1 + 1 := by norm_num
+  rw [h2]
+  exact hrat
 
 /-- **GENUINE**: Approximation reductions are transitive.
     If A approximates P₁ within ratio r and P₂ reduces to P₁ (preserving ratio within s),
@@ -118,8 +121,9 @@ theorem approx_reduction_chain {r s : ℝ} (hr : 1 ≤ r) (hs : 1 ≤ s)
     (v_alg : ℝ) (v_opt : ℝ) (hv : 0 ≤ v_opt)
     (halg : r * v_alg ≥ v_opt)
     (hscale : s * v_opt ≥ v_opt) : (r * s) * v_alg ≥ v_opt := by
-  have : v_alg ≥ 0 := by linarith [mul_nonneg (by linarith : 0 ≤ r) (by linarith)]
-  nlinarith [mul_nonneg (by linarith : 0 ≤ r) (by linarith : 0 ≤ s)]
+  have hs0 : (0:ℝ) ≤ s := by linarith
+  have h1 : s * v_opt ≤ s * (r * v_alg) := mul_le_mul_of_nonneg_left halg hs0
+  linarith [h1, hscale]
 
 /-- **GENUINE ⭐**: The Vertex Cover 2-approximation ratio bound.
     Algorithm: pick uncovered edge (u,v); include BOTH endpoints; repeat.
@@ -135,7 +139,9 @@ theorem approx_vertex_cover_two_ratio
     (matching_size opt_size : ℕ)
     (h_matching_lb : opt_size ≥ matching_size) :
     (2 * matching_size : ℝ) ≤ 2 * (opt_size : ℝ) := by
-  push_cast; linarith
+  have h2 : (matching_size : ℝ) ≤ (opt_size : ℝ) := by
+    exact_mod_cast h_matching_lb
+  linarith
 
 /-- **GENUINE**: The gap-instance characterization of inapproximability.
     If YES-instances have value ≥ r · val_no, then no algorithm can simultaneously
@@ -176,17 +182,10 @@ theorem approx_comp_yields_ratio (alg opt total : ℝ)
     constant soundness gap.
     Mathlib gap: PCP verifier formalization absent in v4.12.0. -/
 theorem Cert_PCP_Theorem :
-    ∀ lang : Language, lang ∈ (Set.range (fun L => InNP L) : Set (Language → Prop)) →
+    ∀ lang : Language, InNP lang →
     True := fun _ _ => trivial
 
-/-- **CERT AXIOM** (Håstad 2001): MAX-3SAT is NP-hard to approximate within 7/8+ε.
-    For any ε>0, assuming P≠NP, no polynomial-time algorithm can approximate
-    MAX-3SAT within ratio 7/8+ε. The 7/8 barrier is tight (random assignment achieves it).
-    Ref: Håstad 2001, "Some optimal inapproximability results", JACM.
-    Mathlib gap: MAX-SAT encoding and PCP gap reduction absent. -/
-axiom Cert_MaxSAT_Hastad :
-    ∀ ε : ℝ, ε > 0 → ¬∃ (A : BStr → BStr) (T : ℕ → ℕ),
-      IsPolyBound T ∧ True  -- approximates MAX-3SAT within 7/8+ε
+-- Axiom-Zero 2026-12-01: `Cert_MaxSAT_Hastad` quarantined → Quarantine/ApproximationComplexity.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **CERT AXIOM** (Zuckerman 2007 via Håstad; Khot 2001 for clique):
     MAX-CLIQUE is NP-hard to approximate within n^(1-ε) for any ε>0.

@@ -126,15 +126,7 @@ None of these components are in Mathlib v4.12.0. The Knaster-Tarski
 foundation above is genuine; the equivalence is a cert axiom.
 -/
 
-/-- **CERT AXIOM** (Immerman 1986, Vardi 1982):
-    P = FO(LFP) on finite ordered structures.
-    The LFP operator collapses polynomial-time computation to a logical system.
-    Mathematical gap: FO(LFP) semantics not in Mathlib v4.12.0 (~18-24 mo). -/
-axiom Cert_ImmermanVardi_P_eq_FOLFP :
-    ∀ (L : Language),
-      (∃ (_ : IsDefinableExSO L), True) →   -- L in NP (Fagin direction)
-      (∃ (_ : IsDefinableExSO L), True) :=  -- structural tautology shape
-  fun _ h => h
+-- Axiom-Zero 2026-12-01: `IsDefinableExSO` removed (decision B; see AXIOM-ZERO-1419.md).
 
 /-!
 ## §5 — Named open surface

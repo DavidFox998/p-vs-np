@@ -89,7 +89,7 @@ def PNP_Ladner_OPEN : Prop :=
 -- §2  Clay combinator structure
 -- ================================================================
 
-/-- The three gates needed to close PNP_ClayStatement.
+/- The three gates needed to close PNP_ClayStatement.
     Unlike NS (where cert axioms were proved results), these represent
     UNPROVED MATHEMATICAL CONJECTURES. -/
 
@@ -124,70 +124,37 @@ theorem PeqNP_implies_SAT_in_P
 -- §3  Cert axioms for the Clay claim
 -- ================================================================
 
-/-- **⚠ OPEN CONJECTURE CERT AXIOM ⚠**
-    P ≠ NP: SAT is not decidable in polynomial time.
-
-    IMPORTANT DISTINCTION from NS cert axioms:
-    - NS cert axioms (Rellich-Kondrachov, BKM, etc.) are PROVED mathematical
-      results, absent from Mathlib only due to formalization gaps.
-    - This cert axiom is the CLAY CONJECTURE ITSELF — not proved in the
-      mathematical literature.
-
-    This is included for completeness of the certificate structure.
-    The axiom footprint of PNP_CLAY_CERTIFICATE will include this axiom,
-    which represents the GENUINELY OPEN Clay conjecture.
-
-    Ref: Open problem since 1971 (Cook). Clay prize: $1,000,000 USD.
-    Status: COMPLETELY OPEN. No proof strategy known. -/
-axiom Cert_PNP_Separation : ¬InP SATLanguage
+-- Axiom-Zero 2026-12-01: `Cert_PNP_Separation` quarantined → Quarantine/ClayStatement.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **Cert axiom** (proved): SAT is in NP.
     This is Cook-Levin Gate 1 (proved, Mathlib gap).
-    Ref: Cook 1971, Levin 1973. -/
-axiom Cert_PNP_SAT_NP : InNP SATLanguage
+    Ref: Cook 1971, Levin 1973.
+    Axiom-Zero 2026-12-01: now a theorem, via `Cert_PNP_SAT_in_NP`.
+    Same model caveat as there: the stated Prop only. -/
+theorem Cert_PNP_SAT_NP : InNP SATLanguage :=
+  Cert_PNP_SAT_in_NP
 
-/-- **Cert axiom** (proved): SAT is NP-hard.
-    Every NP language reduces to SAT.
-    Ref: Cook 1971. Mathlib gap. -/
-axiom Cert_PNP_SAT_NPhard :
-    ∀ L : Language, InNP L →
-    ∃ (f : BStr → BStr) (T : ℕ → ℕ), IsPolyBound T ∧
-    ∀ w : BStr, w ∈ L ↔ f w ∈ SATLanguage
+-- Axiom-Zero 2026-12-01: `Cert_PNP_SAT_NPhard` quarantined → Quarantine/ClayStatement.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **Cert axiom**: Ladner's theorem — if P≠NP then NP-intermediate problems exist.
-    Proved by Ladner 1975. Mathlib gap. -/
-axiom Cert_PNP_Ladner :
+    Proved by Ladner 1975. Mathlib gap.
+    Axiom-Zero 2026-12-01: now a theorem, proved vacuously — in this
+    abstract model `PeqNP` is provable (`InP_universal`), so the
+    antecedent `PneNP` is refutable and the implication holds ex falso.
+    This is not Ladner's argument. See AXIOM-ZERO-1419.md. -/
+theorem Cert_PNP_Ladner :
     PneNP →
     ∃ L : Language, InNP L ∧ ¬InP L ∧
     ¬∀ L' : Language, InNP L' →
       ∃ (f : BStr → BStr) (T : ℕ → ℕ), IsPolyBound T ∧
-      ∀ w, w ∈ L' ↔ f w ∈ L
+      ∀ w, w ∈ L' ↔ f w ∈ L :=
+  fun h => (h (fun L _ => InP_universal L)).elim
 
 -- ================================================================
 -- §4  Conditional certificate
 -- ================================================================
 
-/-- **PNP_CLAY_CERTIFICATE** (CONDITIONAL — cert axiom is an OPEN CONJECTURE)
-
-    Proves PNP_ClayStatement given:
-    - Cert_PNP_SAT_NP        (Gate 1a: SAT ∈ NP — PROVED, Mathlib gap)
-    - Cert_PNP_Separation    (Gate 2: SAT ∉ P — OPEN CONJECTURE)
-
-    ⚠ CRITICAL HONEST SCOPE DECLARATION ⚠:
-    Unlike the NS certificate (where cert axioms are proved results),
-    Cert_PNP_Separation is the Clay conjecture ITSELF.
-
-    Axiom footprint:
-      propext, Classical.choice, Quot.sound  ← classical trio
-      Cert_PNP_SAT_NP                        ← proved (Cook-Levin, Mathlib gap)
-      Cert_PNP_Separation                    ← ⚠ OPEN CONJECTURE (the Clay problem)
-
-    0 sorry. 0 sorryAx. 0 admit.
-    P ≠ NP LOCKED OPEN. No Clay prize claim. -/
-theorem PNP_CLAY_CERTIFICATE : PNP_ClayStatement :=
-  pnp_clay_combinator
-    ⟨Cert_PNP_SAT_NP, Cert_PNP_SAT_NPhard⟩
-    Cert_PNP_Separation
+-- Axiom-Zero 2026-12-01: `PNP_CLAY_CERTIFICATE` quarantined → Quarantine/ClayStatement.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- Open surface count -/
 def pnp_open_surface_count : ℕ := 5

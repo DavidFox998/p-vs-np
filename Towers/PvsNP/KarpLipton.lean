@@ -68,7 +68,7 @@ namespace TheoremaAureum.Towers.PvsNP.KarpLipton
     Proof: L.comp = Lᶜ (set complement), so L.comp.comp = (Lᶜ)ᶜ = L
     by classical double complement elimination (Set.compl_compl). -/
 theorem kl_comp_invol (L : Language) : L.comp.comp = L :=
-  Set.compl_compl L
+  compl_compl L
 
 /-- **CLAY_VALID**: Double complement membership: w ∈ L.comp.comp ↔ w ∈ L -/
 theorem kl_mem_comp_comp {L : Language} {w : BStr} :
@@ -178,7 +178,7 @@ theorem kl_pi2_to_sigma2
   have hpicomp : PHPi 2 L.comp :=
     Cert_KL_AdviceStep h_np_poly L.comp hcomp   -- Step A on L.comp
   have hunfold : PHSigma 2 (L.comp.comp) := hpicomp  -- PHPi 2 L.comp = Σ₂(L.comp.comp) (def)
-  simp only [Language.comp, Set.compl_compl] at hunfold -- L.comp.comp = L (GENUINE)
+  simp only [Language.comp, compl_compl] at hunfold -- L.comp.comp = L (GENUINE)
   exact hunfold
 
 -- ================================================================

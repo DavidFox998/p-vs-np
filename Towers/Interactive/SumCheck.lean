@@ -28,7 +28,7 @@ results requiring finite-field machinery absent from Mathlib v4.12.0.
 ================================================================
 -/
 
-import Mathlib.Algebra.BigOperators.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fin.Basic
 import Mathlib.Tactic
@@ -77,7 +77,9 @@ theorem sumcheck_split (n : ℕ) (f : (Fin (n + 1) → Bool) → ℤ) :
     congr 1; ext i; refine Fin.cases ?_ ?_ i
     · simp [consEquiv, Fin.cons_zero]
     · intro j; simp [consEquiv, Fin.cons_succ, Fin.tail])]
-  rw [Fintype.sum_prod_type, Finset.sum_bool]
+  rw [Fintype.sum_prod_type,
+    show (Finset.univ : Finset Bool) = {false, true} by decide,
+    Finset.sum_insert (by simp), Finset.sum_singleton]
 
 /-- **GENUINE ⭐**: boolSum is additive in f.
     Σ(f+g) = Σf + Σg. From Finset.sum_add_distrib. -/
@@ -95,14 +97,14 @@ theorem boolSum_smul (n : ℕ) (c : ℤ) (f : (Fin n → Bool) → ℤ) :
     The 0-dimensional hypercube has exactly one point (the empty function Fin.elim0). -/
 theorem boolSum_zero (f : (Fin 0 → Bool) → ℤ) :
     boolSum 0 f = f Fin.elim0 := by
-  simp [boolSum, Fintype.sum_unique]
+  simp only [boolSum, Fintype.sum_unique]
+  congr 1
 
 /-- **GENUINE ⭐**: boolSum over a constant is 2^n times the constant.
     |Fin n → Bool| = 2^n — so summing a constant c yields 2^n · c. -/
 theorem boolSum_const (n : ℕ) (c : ℤ) :
     boolSum n (fun _ => c) = 2 ^ n * c := by
   simp [boolSum, Finset.sum_const, Fintype.card_pi, Fintype.card_fin, Fintype.card_bool]
-  ring
 
 /-- **GENUINE ⭐**: Induction principle for boolSum via round reduction.
     Any property of boolSum that holds for n=0 and is preserved by round reduction
@@ -143,7 +145,7 @@ def SumCheckInstance.split (sc : SumCheckInstance (n + 1)) :
 /-- **GENUINE ⭐**: The split sub-claims sum to the parent's claim. -/
 theorem split_claimed_sum (sc : SumCheckInstance (n + 1)) :
     sc.split.1.claimed + sc.split.2.claimed = sc.claimed := by
-  simp [SumCheckInstance.split]; omega
+  simp [SumCheckInstance.split]
 
 /-- **GENUINE ⭐**: An honest instance yields sub-instances whose boolSums add to the total. -/
 theorem split_honest_boolsum (sc : SumCheckInstance (n + 1)) (hsc : sc.honest) :

@@ -83,23 +83,28 @@ theorem polyBound_add {T1 T2 : ℕ → ℕ}
     IsPolyBound (fun n => T1 n + T2 n) := by
   obtain ⟨c1, k1, hk1⟩ := h1
   obtain ⟨c2, k2, hk2⟩ := h2
-  refine ⟨c1 + c2, max k1 k2, fun n => ?_⟩
+  refine ⟨2 * (c1 + c2), max k1 k2, fun n => ?_⟩
   have p1 := hk1 n
   have p2 := hk2 n
-  have q1 : n ^ k1 ≤ n ^ max k1 k2 :=
-    Nat.pow_le_pow_right (Nat.zero_le _) (Nat.le_max_left _ _)
-  have q2 : n ^ k2 ≤ n ^ max k1 k2 :=
-    Nat.pow_le_pow_right (Nat.zero_le _) (Nat.le_max_right _ _)
-  have r1 := Nat.mul_le_mul_left c1 q1
-  have r2 := Nat.mul_le_mul_left c2 q2
-  linarith
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    have e1 : c1 * (0:ℕ) ^ k1 ≤ c1 := by cases k1 <;> simp
+    have e2 : c2 * (0:ℕ) ^ k2 ≤ c2 := by cases k2 <;> simp
+    linarith [Nat.zero_le (2 * (c1 + c2) * (0:ℕ) ^ max k1 k2)]
+  · have q1 : n ^ k1 ≤ n ^ max k1 k2 :=
+      pow_le_pow_right hn (Nat.le_max_left _ _)
+    have q2 : n ^ k2 ≤ n ^ max k1 k2 :=
+      pow_le_pow_right hn (Nat.le_max_right _ _)
+    have r1 := Nat.mul_le_mul_left c1 q1
+    have r2 := Nat.mul_le_mul_left c2 q2
+    linarith [Nat.zero_le ((c1 + c2) * n ^ max k1 k2)]
 
 /-- **CLAY_VALID**: Pointwise max of two poly-bounded functions is poly-bounded -/
 theorem polyBound_max {T1 T2 : ℕ → ℕ}
     (h1 : IsPolyBound T1) (h2 : IsPolyBound T2) :
     IsPolyBound (fun n => max (T1 n) (T2 n)) := by
   obtain ⟨c, k, hc⟩ := polyBound_add h1 h2
-  exact ⟨c, k, fun n => le_trans (Nat.le_add_right _ _) (hc n)⟩
+  exact ⟨c, k, fun n => le_trans (max_le (Nat.le_add_right _ _) (Nat.le_add_left _ _)) (hc n)⟩
 
 /-- **CLAY_VALID**: Shifting a poly-bounded function by 1 is poly-bounded -/
 theorem polyBound_succ {T : ℕ → ℕ} (h : IsPolyBound T) :
@@ -134,9 +139,8 @@ theorem polyBound_comp {f g : ℕ → ℕ} (hf : IsPolyBound f) (hg : IsPolyBoun
       have hfpow : (f n) ^ kg ≤ (cf * n ^ kf + cf) ^ kg :=
         Nat.pow_le_pow_left (hf n) kg
       have hbase : cf * n ^ kf + cf ≤ (cf + 1) * (n + 1) ^ kf := by
-        have h1 : n ^ kf + 1 ≤ (n + 1) ^ kf := by
-          have := Nat.pow_lt_pow_left (Nat.lt_succ_self n) hkf.ne'
-          omega
+        have h1 : n ^ kf + 1 ≤ (n + 1) ^ kf :=
+          Nat.succ_le_of_lt (pow_lt_pow_left (Nat.lt_succ_self n) (Nat.zero_le n) hkf.ne')
         calc cf * n ^ kf + cf
             = cf * (n ^ kf + 1) := by ring
           _ ≤ (cf + 1) * (n ^ kf + 1) := by
@@ -148,12 +152,17 @@ theorem polyBound_comp {f g : ℕ → ℕ} (hf : IsPolyBound f) (hg : IsPolyBoun
       have hsucc : (n + 1) ^ (kf * kg) ≤
           2 ^ (kf * kg) * n ^ (kf * kg) + 2 ^ (kf * kg) := by
         rcases Nat.eq_zero_or_pos n with (rfl | hn)
-        · simp [Nat.zero_pow (Nat.mul_pos hkf hkg).ne']
-          exact Nat.one_le_pow _ _ (by norm_num)
+        · have he : (0:ℕ) ^ (kf * kg) = 0 := zero_pow (Nat.mul_pos hkf hkg).ne'
+          have h2 : (1:ℕ) ≤ 2 ^ (kf * kg) :=
+            Nat.succ_le_of_lt (pow_pos (show (0:ℕ) < 2 by norm_num) (kf * kg))
+          calc (0 + 1) ^ (kf * kg) = 1 := by simp
+            _ ≤ 2 ^ (kf * kg) := h2
+            _ = 2 ^ (kf * kg) * (0:ℕ) ^ (kf * kg) + 2 ^ (kf * kg) := by
+                rw [he]; simp
         · have h2n : n + 1 ≤ 2 * n := by omega
           have := Nat.pow_le_pow_left h2n (kf * kg)
           rw [Nat.mul_pow] at this
-          linarith [Nat.zero_le (2 ^ (kf * kg) * n ^ (kf * kg))]
+          exact this.trans (Nat.le_add_right _ _)
       calc g (f n)
           ≤ cg * (f n) ^ kg + cg := hgfn
         _ ≤ cg * (cf * n ^ kf + cf) ^ kg + cg := by
@@ -207,6 +216,34 @@ def InEXP (L : Language) : Prop :=
 -- §4  Core structural theorems (CLAY_VALID — classical trio, 0 sorry)
 -- ================================================================
 
+/-- **MODEL FACT** (Axiom-Zero, 2026-12-01): In this abstract model every
+    language is in P. The decider in `InP` is an arbitrary Bool function —
+    here the classical membership function — and the bound `T` is not tied
+    to the decider's runtime, so the membership holds for every `L`.
+    This is a fact about the model, not a complexity result: the model
+    cannot express "no poly-time decider exists". -/
+theorem InP_universal (L : Language) : InP L := by
+  classical
+  refine ⟨fun w => if w ∈ L then true else false, fun _ => 0, polyBound_zero,
+    fun w => ?_⟩
+  by_cases hw : w ∈ L <;> simp [hw]
+
+/-- **MODEL FACT** (Axiom-Zero, 2026-12-01): In this abstract model every
+    language is in NP — the verifier is the classical membership function
+    with the empty certificate. Same model caveat as `InP_universal`. -/
+theorem InNP_universal (L : Language) : InNP L := by
+  classical
+  refine ⟨fun w _ => if w ∈ L then true else false, fun _ => 0, polyBound_zero,
+    fun w => ?_⟩
+  constructor
+  · intro hw
+    exact ⟨[], by simp, by simp [hw]⟩
+  · rintro ⟨c, _, hv⟩
+    have hv' : (if w ∈ L then true else false) = true := hv
+    by_cases hw : w ∈ L
+    · exact hw
+    · simp [hw] at hv'
+
 /-- **CLAY_VALID**: P ⊆ NP.
     A poly-time decider is a poly-time verifier with the empty certificate. -/
 theorem P_subset_NP {L : Language} (h : InP L) : InNP L := by
@@ -227,7 +264,9 @@ theorem InP_comp {L : Language} (h : InP L) : InP (L.comp) := by
     simp [this] at hb
   · intro hn
     have hnf : ¬(f w = true) := fun hmem => hn ((hf w).mp hmem)
-    cases (f w) <;> simp_all
+    cases h : f w with
+    | false => simp [h]
+    | true => exact absurd h hnf
 
 /-- **CLAY_VALID**: P is closed under union.
     Run both deciders; accept if either accepts. -/
@@ -406,15 +445,15 @@ theorem Cert_PNP_NP_inter :
     refine ⟨c1 ++ c2, by simp only [List.length_append]; omega, ?_⟩
     simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_iff]
     exact ⟨c1.length, by omega,
-      ⟨by simp only [List.length_append]; omega,
-       by simp only [List.length_append]; omega⟩,
-      by rw [List.take_left]; exact hV1,
+      ⟨⟨by simp only [List.length_append]; omega,
+        by simp only [List.length_append]; omega⟩,
+       by rw [List.take_left]; exact hV1⟩,
       by rw [List.drop_left]; exact hV2⟩
   · -- Backward: read both length bounds from the baked-in decide guard
     rintro ⟨cert, _, hcert⟩
     simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true,
                decide_eq_true_iff] at hcert
-    obtain ⟨k, hk_lt, ⟨hk_le, hk_drop⟩, hV1, hV2⟩ := hcert
+    obtain ⟨k, hk_lt, ⟨⟨hk_le, hk_drop⟩, hV1⟩, hV2⟩ := hcert
     exact ⟨(hiff1 w).mpr ⟨cert.take k,
               by rw [List.length_take]; omega,
               hV1⟩,

@@ -59,7 +59,6 @@ structure EmpiricalTime where
   value : ℝ         -- central value (seconds)
   err_abs : ℝ       -- absolute error bar (σ or 2σ; must be nonneg)
   err_pos : 0 ≤ err_abs
-  deriving Repr
 
 /-- Theoretical causal transit time (seconds).
     Derived from the protocol stack (M8C, M8D, M8F, M8J inputs).
@@ -67,7 +66,6 @@ structure EmpiricalTime where
 structure TheoreticalTime where
   value : ℝ         -- predicted value (seconds)
   derivation : String  -- which protocol modules were used
-  deriving Repr
 
 /-- A Z-Protocol measurement record — pairs empirical with theoretical. -/
 structure ZPMeasurement where
@@ -134,9 +132,7 @@ theorem zp_digit_precision_monotone (m : ZPMeasurement) (n : ℕ)
     (h : CorrectDigits m (n + 1)) : CorrectDigits m n := by
   unfold CorrectDigits at *
   apply lt_trans h
-  apply Real.rpow_lt_rpow_of_exponent_gt  <;> simp
-  · norm_num
-  · norm_num
+  exact zpow_strictMono (show (1:ℝ) < 10 by norm_num) (by push_cast; omega)
 
 /-- **Z-Protocol Invariant 4**: Digit precision is monotone (Int exponent form).
     If error < 10^{-(n+1)} then error < 10^{-n} (weaker bound). -/
@@ -150,10 +146,15 @@ theorem zp_digit_monotone_zpow (m : ZPMeasurement) (n : ℕ)
     prior claims. -/
 theorem zp_refines_not_refutes (m : ZPMeasurement) (n₁ n₂ : ℕ)
     (h_more : CorrectDigits m n₂) (h_le : n₁ ≤ n₂) : CorrectDigits m n₁ := by
-  induction h_le with
-  | refl => exact h_more
-  | step h ih =>
-    exact zp_digit_precision_monotone m _ (ih h_more)
+  obtain ⟨k, rfl⟩ : ∃ k, n₂ = n₁ + k := ⟨n₂ - n₁, by omega⟩
+  clear h_le
+  revert h_more
+  induction k with
+  | zero => intro h; simpa using h
+  | succ k ih =>
+    intro h
+    rw [show n₁ + (k + 1) = (n₁ + k) + 1 from by omega] at h
+    exact ih (zp_digit_precision_monotone m (n₁ + k) h)
 
 /-- **Z-Protocol Invariant 6**: A ∀-claim (claiming correctness for ALL protocol
     runs) cannot be verified from finitely many measurements. It remains a CONJECTURE

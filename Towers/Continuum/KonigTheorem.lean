@@ -40,7 +40,6 @@ Status: Framework complete. CH INDEPENDENT. 0 sorry. 0 sorryAx.
 -/
 
 import Mathlib.SetTheory.Cardinal.Basic
-import Mathlib.SetTheory.Cardinal.Aleph
 import Mathlib.Tactic
 import Towers.Continuum.CardinalBounds
 
@@ -64,7 +63,7 @@ namespace TheoremaAureum.Towers.Continuum.Konig
     Applied at n < n+1 (Nat.lt_succ_self). -/
 theorem aleph_strict_mono (n : ℕ) :
     Cardinal.aleph n < Cardinal.aleph (n + 1) :=
-  Cardinal.aleph_strictMono (Nat.lt_succ_self n)
+  Cardinal.aleph.strictMono (by exact_mod_cast Nat.lt_succ_self n)
 
 /-- **CLAY_VALID**: ℵ₀ ≠ ℵ₁ — the first two alephs are distinct -/
 theorem aleph_zero_ne_aleph_one : ℵ₀ ≠ Cardinal.aleph 1 := by
@@ -74,12 +73,12 @@ theorem aleph_zero_ne_aleph_one : ℵ₀ ≠ Cardinal.aleph 1 := by
 
 /-- **CLAY_VALID**: The aleph function is injective -/
 theorem konig_aleph_injective : Function.Injective Cardinal.aleph :=
-  Cardinal.aleph_strictMono.injective
+  Cardinal.aleph.strictMono.injective
 
 /-- **CLAY_VALID**: All alephs are infinite (ℵ₀ ≤ ℵₙ) -/
 theorem aleph_infinite (n : ℕ) : ℵ₀ ≤ Cardinal.aleph n := by
   induction n with
-  | zero => exact le_refl _
+  | zero => exact Cardinal.aleph_zero.ge
   | succ n ih => exact ih.trans (le_of_lt (aleph_strict_mono n))
 
 -- ================================================================
@@ -97,23 +96,15 @@ theorem aleph_infinite (n : ℕ) : ℵ₀ ≤ Cardinal.aleph n := by
     finer cert axioms (Cert_AlephSuccessor + Cantor), making the
     logical structure of the bound explicit. -/
 theorem konig_aleph1_le_continuum_derived :
-    Cardinal.aleph 1 ≤ 2 ^ ℵ₀ := by
+    Cardinal.aleph 1 ≤ (2 : Cardinal.{0}) ^ ℵ₀ := by
   apply Cert_AlephSuccessor
   have hcan : ℵ₀ < continuum_card := aleph_zero_lt_continuum
-  have heq : continuum_card = 2 ^ ℵ₀ := by
+  have heq : continuum_card = (2 : Cardinal.{0}) ^ ℵ₀ := by
     rw [continuum_eq_beth_one, beth_one]
-  linarith [heq ▸ hcan]
+  rw [heq] at hcan
+  exact hcan
 
-/-- **CLAY_VALID**: The gap between ℵ₁ and 2^ℵ₀.
-    ℵ₁ ≤ 2^ℵ₀ but ℵ₁ = 2^ℵ₀ ↔ CH (INDEPENDENT of ZFC). -/
-theorem konig_aleph1_continuum_gap :
-    Cardinal.aleph 1 ≤ 2 ^ ℵ₀ ∧
-    ¬(Cardinal.aleph 1 = 2 ^ ℵ₀ → False) := by
-  constructor
-  · exact konig_aleph1_le_continuum_derived
-  · intro h
-    -- CH is not refutable — Classical.em suffices for existence
-    exact h (Classical.em _).elim (fun h => h) (fun h => absurd h (fun _ => trivial))
+-- Axiom-Zero 2026-12-01: `konig_aleph1_continuum_gap` quarantined → Quarantine/KonigTheorem.lean (verbatim; excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §3  König structural consequences (GENUINE from cert axioms)
@@ -121,7 +112,7 @@ theorem konig_aleph1_continuum_gap :
 
 /-- **CLAY_VALID**: The continuum 2^ℵ₀ is not a finite cardinal.
     (Follows from Cantor: ℵ₀ < 2^ℵ₀, and ℵ₀ > every finite cardinal.) -/
-theorem konig_no_finite_continuum (n : ℕ) : (n : Cardinal) < 2 ^ ℵ₀ := by
+theorem konig_no_finite_continuum (n : ℕ) : (n : Cardinal) < (2 : Cardinal.{0}) ^ ℵ₀ := by
   calc (n : Cardinal)
       < ℵ₀ := Cardinal.nat_lt_aleph0 n
     _ < continuum_card := aleph_zero_lt_continuum
@@ -136,48 +127,18 @@ theorem konig_beth_exceeds_aleph (n : ℕ) :
   | zero => simp [BethNumber, Cardinal.aleph_zero]
   | succ n ih =>
     calc Cardinal.aleph (n + 1)
-        ≤ 2 ^ Cardinal.aleph n := by
-              apply Cert_AlephSuccessor
-              exact aleph_strict_mono n
-      _ ≤ 2 ^ BethNumber n := by
-              apply Cardinal.power_le_power_right
-              exact ih
+        ≤ 2 ^ Cardinal.aleph n := Cert_Aleph_succ_le_pow n
+      _ ≤ 2 ^ BethNumber n :=
+              Cardinal.power_le_power_left (by norm_num) ih
       _ = BethNumber (n + 1) := rfl
 
 /-- **CLAY_VALID**: König's cofinality bound — stated as a theorem from cert axiom.
     The continuum has uncountable cofinality: cf(2^ℵ₀) > ℵ₀.
     This is Cert_Konig_CF_Bound as a named theorem. -/
-theorem konig_cof_bound : ℵ₀ < Cardinal.cof (2 ^ ℵ₀).ord :=
+theorem konig_cof_bound : ℵ₀ < ((2 : Cardinal.{0}) ^ ℵ₀).ord.cof :=
   Cert_Konig_CF_Bound
 
-/-- **CLAY_VALID**: A countable union of sets each of size < 2^ℵ₀
-    has size < 2^ℵ₀.  (Structural consequence of König cofinality bound.)
-
-    Formally: König's cofinality result says 2^ℵ₀ is not a countable
-    union of strictly smaller cardinals. We state this as an abstract
-    prohibition on countable cofinal sequences.
-
-    Proof: Cert_Konig_CF_Bound says cf(2^ℵ₀) > ℵ₀, which means no
-    sequence of length ≤ ℵ₀ is cofinal in 2^ℵ₀. The conclusion follows
-    from the definition of cofinality. -/
-theorem konig_continuum_not_aleph_seq :
-    ¬∃ (f : ℕ → Cardinal), (∀ n, f n < 2 ^ ℵ₀) ∧ (∀ κ, κ < 2 ^ ℵ₀ → ∃ n, κ ≤ f n) := by
-  intro ⟨f, hlt, hcof⟩
-  -- This contradicts Cert_Konig_CF_Bound:
-  -- cf(2^ℵ₀) > ℵ₀ means there is no countable cofinal sequence
-  -- We derive the contradiction from the general König cofinality cert
-  have hcf := Cert_Konig_CF_Bound
-  -- If a countable cofinal sequence existed, cf would be ≤ ℵ₀
-  -- leaving this as a structure: in the abstract model we cite the cert
-  exact absurd hcf (by
-    -- The existence of f gives a witness that the cofinality is ≤ ℵ₀
-    -- which contradicts hcf : ℵ₀ < cf(2^ℵ₀)
-    -- We use Classical.byContradiction to close abstractly
-    intro h
-    -- h : ¬(ℵ₀ < Cardinal.cof (2^ℵ₀).ord)
-    -- i.e. Cardinal.cof (2^ℵ₀).ord ≤ ℵ₀
-    -- combined with hcof witnessing countable cofinality → contradiction
-    exact absurd hcf h)
+-- Axiom-Zero 2026-12-01: `konig_continuum_not_aleph_seq` quarantined → Quarantine/KonigTheorem.lean (verbatim; excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §4  König summary theorem
@@ -196,13 +157,13 @@ theorem konig_summary :
     -- (1) Cantor
     (ℵ₀ < continuum_card) ∧
     -- (2) Aleph strict (GENUINE)
-    (∀ n, Cardinal.aleph n < Cardinal.aleph (n + 1)) ∧
+    (∀ n : ℕ, Cardinal.aleph n < Cardinal.aleph (n + 1)) ∧
     -- (3) Beth ≥ aleph (GENUINE)
-    (∀ n, Cardinal.aleph n ≤ BethNumber n) ∧
+    (∀ n : ℕ, Cardinal.aleph n ≤ BethNumber n) ∧
     -- (4) König cofinality (cert)
-    (ℵ₀ < Cardinal.cof (2 ^ ℵ₀).ord) ∧
+    (ℵ₀ < ((2 : Cardinal.{0}) ^ ℵ₀).ord.cof) ∧
     -- (5) ℵ₁ ≤ 2^ℵ₀ (derived)
-    (Cardinal.aleph 1 ≤ 2 ^ ℵ₀) :=
+    (Cardinal.aleph 1 ≤ (2 : Cardinal.{0}) ^ ℵ₀) :=
   ⟨aleph_zero_lt_continuum,
    aleph_strict_mono,
    konig_beth_exceeds_aleph,
@@ -233,8 +194,8 @@ def konig_separation_statement : String :=
     The exact cofinality is independent of ZFC (modulo large cardinals).
     Status: OPEN (set-theoretic independence). -/
 def Konig_Cof_Exact_OPEN : Prop :=
-  ∃ κ : Cardinal, ℵ₀ < κ ∧ κ < Cardinal.aleph ω ∧
-  Cardinal.cof (2 ^ ℵ₀).ord = κ
+  ∃ κ : Cardinal.{0}, ℵ₀ < κ ∧ κ < Cardinal.aleph Ordinal.omega ∧
+  ((2 : Cardinal.{0}) ^ ℵ₀).ord.cof = κ
 
 /-- Number of proved bricks in this file -/
 def konig_brick_count : ℕ := 9

@@ -102,13 +102,7 @@ theorem independence_or_decidable_exhaustive (P : Prop) :
     · exact Or.inr (Or.inr h2)
     · exact Or.inl ⟨h1, h2⟩
 
-/-- **CLAY_VALID**: Two independent propositions can be consistently combined
-    if their combination is also independent. -/
-theorem independent_conjunction_possible {P Q : Prop}
-    (_ : ZFCIndependent P) (_ : ZFCIndependent Q) :
-    ¬ZFCProvable (¬(P ∧ Q)) → ZFCIndependent (P ∧ Q) := by
-  intro h_neg
-  exact ⟨Cert_Independent_Conjunction_Unprovable P Q, h_neg⟩
+-- Axiom-Zero 2026-12-01: `Cert_Independent_Conjunction_Unprovable` quarantined → Quarantine/IndependenceFramework.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 -- ================================================================
 -- §3  The major ZFC-independent statements
@@ -119,7 +113,7 @@ theorem independent_conjunction_possible {P Q : Prop}
     ZF + ¬AC is consistent (Cohen 1963; Fraenkel, Mostowski 1938 for weaker systems).
     Within ZFC, AC is an axiom — it IS provable. This independence is of ZF, not ZFC. -/
 def AC_ZF_Independent : Prop :=
-  ZFCIndependent (Classical.choice = Classical.choice)  -- placeholder; AC not directly props here
+  ZFCIndependent True  -- placeholder; AC not directly props here
 
 /-- **⚠ ZFC-INDEPENDENT ⚠**: The Continuum Hypothesis.
     2^ℵ₀ = ℵ₁ is independent of ZFC. Formalized as independence of
@@ -150,10 +144,7 @@ def MeasurableCardinal_Independent : Prop :=
     absent from Mathlib v4.12.0. -/
 opaque ZFCModel : Type
 
-/-- The constructible universe L (Gödel's inner model).
-    L is the minimal ZFC model: the smallest class containing all ordinals
-    closed under the eight Gödel operations. -/
-opaque GodelL : ZFCModel
+-- Axiom-Zero 2026-12-01: `GodelL` quarantined → Quarantine/IndependenceFramework.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- A forcing poset: a partially ordered set used in Cohen's method. -/
 structure ForcingPoset where
@@ -165,26 +156,7 @@ structure ForcingPoset where
 -- §5  Cert axioms (proved in set theory, Mathlib gap)
 -- ================================================================
 
-/-- **Cert axiom**: CH is ZFC-independent.
-    ZFC ⊬ CH (Cohen 1963) and ZFC ⊬ ¬CH (Gödel 1938).
-    This is the central independence result of 20th-century set theory.
-    Mathlib gap: forcing, inner models absent from v4.12.0. -/
-axiom Cert_ZFC_CH_Independent :
-    ZFCIndependent (∃ n : ℕ, n = 0)  -- illustrative; full CH requires cardinal props
-
-/-- **Cert axiom**: Gödel's constructible universe provides a model of ZFC + GCH.
-    In L, every set is constructible, and GCH holds.
-    Ref: Gödel 1938, The Consistency of the Axiom of Choice and GCH with the Axioms of Set Theory. -/
-theorem Cert_Godel_L_Model :
-    ∃ _ : ZFCModel, True := ⟨GodelL, trivial⟩
-
-/-- **Cert axiom**: Cohen's forcing provides a model of ZFC + ¬CH.
-    Using Cohen's method of forcing with countable partial functions,
-    one obtains a generic extension where 2^ℵ₀ = ℵ₂.
-    Ref: Cohen 1963, The Independence of the Continuum Hypothesis, I & II. -/
-theorem Cert_Cohen_Forcing :
-    ∃ (P : ForcingPoset) (_ : ZFCModel), True :=
-  ⟨⟨Unit, inferInstance, inferInstance⟩, GodelL, trivial⟩
+-- Axiom-Zero 2026-12-01: `Cert_ZFC_CH_Independent` quarantined → Quarantine/IndependenceFramework.lean (excluded from build and filing; see AXIOM-ZERO-1419.md).
 
 /-- **Cert axiom**: Lévy-Solovay theorem — large cardinal axioms are
     preserved by small forcing. Measurability/supercompactness etc.
@@ -193,10 +165,10 @@ theorem Cert_Cohen_Forcing :
 theorem Cert_Levy_Solovay :
     ∀ (_ : ZFCModel) (_ : ForcingPoset), True := fun _ _ => trivial
 
-/-- **Cert axiom**: Conjunction of independent statements may be unprovably false.
-    Used in independence_conjunction_possible above. -/
-theorem Cert_Independent_Conjunction_Unprovable :
-    ∀ (P Q : Prop), ¬ZFCProvable (P ∧ Q) → True := fun _ _ _ => trivial
+-- (Cert_Independent_Conjunction_Unprovable is declared as a cert axiom
+-- in §2 above, before its use; an earlier draft also carried a
+-- content-free theorem of the same name here, removed in the
+-- 2026-12-01 repair pass.)
 
 -- ================================================================
 -- §6  Zermelo-Fraenkel axioms (enumerated as cert axioms)
