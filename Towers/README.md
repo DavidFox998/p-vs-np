@@ -55,6 +55,6 @@ Everything else in this folder is scaffolding, study material, or background —
   title = {P versus NP — A Conditional Core, a Model Finding, an Open Study},
   year = {2026},
   version = {p1-exposition-2026-12-01},
-  doi = {[filled at mint]}
+  doi = {10.5281/zenodo.24734350}
 }
 ```
