@@ -1,72 +1,128 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22049027.svg)](https://doi.org/10.5281/zenodo.22049027) [![Lean proof build](https://github.com/DavidFox998/p-vs-np/actions/workflows/lean.yml/badge.svg)](https://github.com/DavidFox998/p-vs-np/actions/workflows/lean.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22049027.svg)](https://doi.org/10.5281/zenodo.22049027)
 
-**Current version:** [10.5281/zenodo.24733913](https://doi.org/10.5281/zenodo.24733913) — tag `axiom-zero-2026-12-01`, commit `7ce698a5`
+**Version:** tag `p1-exposition-2026-12-01` · DOI: filled at mint · supersedes [10.5281/zenodo.24733913](https://doi.org/10.5281/zenodo.24733913)
 
-# P vs NP — Conditional Compiler + ConductorHash — 225 bricks — Mechanics side
+# P versus NP — a conditional core, a model finding, an open study
 
 > **Opera Numerorum ensemble** — 19 repos · chain `7472f4e5` · [REPOS.md →](https://github.com/DavidFox998/rh-p5-bridge-14/blob/main/REPOS.md)
 
-
 **N=143=11×13 phi=120 g=13 h=10 p5=3993746143633 S₄={2,3,19,191} — ORCID 0009-0008-1290-6105**
 
-Lean 4.15.0 / Mathlib v4.15.0 | 0 sorry in core | `[propext, Classical.choice, Quot.sound]`
+Lean 4.12.0 / Mathlib v4.12.0 · Axiom-Zero record: 0 axiom declarations · 0 real sorrys · every cited theorem at the classical trio or less
 
-## 0. The three-repo flow — scaffold → witness → route
+## About this work
 
-This repo is the **scaffold**: it formalizes the three known barriers (BGS relativization, RR natural proofs, AW algebrization) and the ConductorHash machine, then asks whether any arithmetic object bypasses all three at once. The answer lives downstream:
+This is an exposition — a clear, honest account of what we have built, what we have proved, and what is still open — on one of the biggest open questions in computer science: P versus NP.
 
-1. **[p-vs-np](https://github.com/DavidFox998/p-vs-np) — this repo (scaffold).** Barriers + ConductorHash + conditional `SAT∉P→P≠NP` across 11 towers, 225 bricks.
-2. **[eutheos-property](https://github.com/DavidFox998/eutheos-property) — witness.** `1419 = 3×11×43` (`0x058B`, popcount 6, residue 153 mod 211) with exact circuit complexity 9 (`native_decide`), generating a 35-element family — barrier bypass study side.
-3. **[brothers-desert-proof](https://github.com/DavidFox998/brothers-desert-proof) — route.** The same 35 brothers become the discrete self-symmetry lattice of Route D, a Lean-verified conditional reduction toward RH (RH remains OPEN).
+In plain language: P versus NP asks whether every problem whose answer can be checked quickly can also be solved quickly. Nobody knows. This work does not answer that question. It does not claim to.
+
+What this work does have is three parts, and it helps to keep them separate:
+
+1. The machine — p-vs-np. This is the framework. It defines the question precisely, and it defines what a valid certificate — a proof — would have to look like. Think of it as the workbench.
+
+2. The output — eutheos-property. This is what the machine produces when we run a study on it. The study looks at a particular witness, T = 1419, and a family around it. Think of it as one experiment on the workbench.
+
+3. The route — brothers-desert-proof. This is a route we are exploring in the author's design, using a symmetry structure called the 35 brothers. It has not been audited. It is listed here as design only, and it is not cited as verified work.
+
+What is proved in this version
+
+One conditional core, proved in Lean with no axiom beyond the classical trio:
+
+If SAT is NP-complete, and SAT is not in P, then P is not equal to NP.
+
+That "if" matters. The second part — SAT is not in P — is the Clay problem itself, and it remains open. Nothing in this record discharges it.
+
+Alongside that core is a short list of structural theorems — counting, reachability, order theory, and arithmetic — each proved in the same build, each with its Lean axiom footprint printed in the presentation.
+
+What this version also finds
+
+During the audit, we found that the tree's first complexity model was degenerate — in that model, the definitions were loose enough that every language counted as "in P" and "in NP." We proved that by compilation, quarantined the theorems that depended on it, and kept only what survives on a true, trio-only record. That finding is part of this exposition, not hidden from it. The theorems that relied on the loose model are not cited here as the famous results their names suggest.
+
+What is still open
+
+P versus NP itself. A derivation rule for why T = 1419 appears. Whether the witness study points to a real bypass. A repaired model with runtime-tied definitions — that rebuild is scoped separately, and nothing in this record waits for it or is rewritten by it.
+
+What this filing is
+
+This is an Exposition filing for JSP-000002, MathDB pilot #315853. It establishes priority and a public candidate record. It does not claim a Solution. It does not claim payment or proof.
+
+Version
+
+Fixed version: p-vs-np, commit [NEW COMMIT — filled at mint], tag p1-exposition-2026-12-01, DOI [NEW DOI — filled at mint, replacing 10.5281/zenodo.24733913, the superseded version].
+
+Presentation: P1 HTML in this repo — [P1.html](P1.html).
+
+Author: Fox, David — ORCID 0009-0008-1290-6105.
+
+If you are a layperson, start with this About and §I of the presentation. If you are an engineer or programmer, check the theorem table and the Lean prints. If you are a doctor or researcher in another field, the structure is the same: what is proved, what is a finding about the model, what is an open study, what is still open. Nothing is asked to be taken on trust — every claim points to its file, theorem, and axiom footprint.
+
+## 0. The three parts — machine → output → route
+
+1. **[p-vs-np](https://github.com/DavidFox998/p-vs-np) — this repo (the machine).** The framework: the complexity-class definitions, the conditional core above, the structural record, and the model finding. The presentation is [P1.html](P1.html).
+2. **[eutheos-property](https://github.com/DavidFox998/eutheos-property) — the output, as open study.** The witness study: `1419 = 3×11×43` (`0x058B`, popcount 6, residue 153 mod 211), exact circuit complexity 9 by the exhaustive ladder, and a 35-element family sharing the stated properties. This is a study record. The link between the machine's definitions and this output is not closed — see §IV of the presentation.
+3. **[brothers-desert-proof](https://github.com/DavidFox998/brothers-desert-proof) — the route, in the author's design.** The same 35 brothers appear in the author's design as a symmetry structure in a conditional route. That repo has not been audited, and nothing here cites it as verified work.
 
 ## 1. Constants — why 143
 
 - `Towers/Common/Conductor.lean` — `S₄={2,3,19,191}` lives here as exceptional primes
-- `N=143=11×13` — conductor `phi=120` — 120-cell — `g=13` genus `X₀143` — `h=10` `h(-143)=10` — `p5=3993746143633` boundary hash prime — these constants reappear in every voice of the Opera
+- `N=143=11×13` — conductor `phi=120` — 120-cell — `g=13` genus `X₀(143)` — `h=10` `h(-143)=10` — `p5=3993746143633` boundary hash prime — these constants reappear in every voice of the Opera
 
-## 2. 11 Towers + Seal — cathedral
+## 2. The eleven areas + Seal
 
-| Tower | Purpose | Key Cert |
-|---|---|---|
-| Common | Conductor library | `phi=120,g=13,h=10,p5` |
-| PvsNP | Definitions + compiler + ConductorHash | `SAT∉P→P≠NP` + chain `T1⊂...⊂Tt=C*` |
-| Computability | Turing machines | Halting undecidable, tableau `32 1=10240 ≤1048576` `native_decide` |
-| PvsNP barriers | Formalize the three known obstacles | BGS 1975 relativization, RR 1994 natural proofs, AW 2009 algebrization |
-| Space / Probabilistic / Interactive | Complexity classes | Savitch `NL=coNL`, `BPP⊆P/poly`, `IP=PSPACE` sum-check |
-| Continuum | Infinite pigeonhole | König `κ < κ^{cf κ}` |
-| Seal | Honesty | SHA256 seal, MANIFEST LOCKED, 0 sorry CI |
+The Lean library lives under `Towers/`, in eleven areas. Each area has its own README, written in the same plain language as this one, saying what is in it and what state it is in.
 
-See `Towers/README.md` for build.
+| Area | What it holds |
+|---|---|
+| Common | The conductor constants for N = 143, shared by the other areas |
+| PvsNP | The class definitions, the conditional core, the ConductorHash checker |
+| Computability | Diagonalization and the arithmetical-hierarchy scaffolding |
+| Continuum | Cardinal arithmetic — the tree's strongest structural mathematics |
+| Space / Probabilistic / Interactive | Class definitions and scaffolding for space, randomized, and interactive computation |
+| Approximation | Approximation-class definitions and gap reductions |
+| BSD | A guest module from the BSD programme: the arithmetic of the curve 143a1 |
+| ZFC | Independence scaffolding (partly quarantined — see `Quarantine/`) |
+| ZProtocol | The honesty vocabulary: OPEN / CERT / CLAIM |
+| Seal | Seal files from an earlier version — historical, see `Seal/README.md` |
 
-## 3. Core theorem — 4 lines
+See `Towers/README.md` for the full map, including what the audit found in each area.
+
+## 3. The conditional core — the actual theorem
+
+From `Towers/PvsNP/ClayStatement.lean`, verbatim:
 
 ```lean
-def SAT_Separation_Hypothesis : Prop := SAT ∉ P
-theorem PNP_Conditional_Resolution : SAT_Separation_Hypothesis → P ≠ NP := by
-  intro hsep
-  have hsat : SAT ∈ NP := SAT_in_NP_cert
-  have hcomplete : NP_Complete SAT := Cook_Levin_cert
-  exact P_neq_NP_of_SAT_notin_P hsat hcomplete hsep
+def PNP_Gate1_CookLevin : Prop :=
+  InNP SATLanguage ∧
+  ∀ L : Language, InNP L →
+    ∃ (f : BStr → BStr) (T : ℕ → ℕ), IsPolyBound T ∧
+    ∀ w : BStr, w ∈ L ↔ f w ∈ SATLanguage
 
-#print axioms PNP_Conditional_Resolution
--- [propext, Classical.choice, Quot.sound]
+def PNP_Gate2_SATnotInP : Prop := ¬InP SATLanguage
+
+theorem pnp_clay_combinator
+    (h1 : PNP_Gate1_CookLevin)
+    (h2 : PNP_Gate2_SATnotInP) :
+    PNP_ClayStatement
+
+#print axioms pnp_clay_combinator
+-- [propext]
 ```
 
-Cook-Levin says SAT is hardest in NP. If SAT not fast, nothing in NP fast.
+In words: if SAT is NP-complete (Gate 1) and SAT is not in P (Gate 2), then P ≠ NP. The implication is proved. Gate 2 is the Clay problem itself, and it is not discharged anywhere in this tree.
 
-## 4. ConductorHash — prefix machine
+## 4. ConductorHash — the prefix checker
 
 `Towers/PvsNP/ConductorHash.lean`
 
-`ConductorHash S C` sorts by `S(v)` and checks `sum_{i≤k} S(vi) mod p5 == 0` for all prefixes — chain `T1⊂T2⊂...⊂Tt=C*` — `FORCE(I,T)` and `CliqueExtract` correct by construction. Mechanics side — study side is **[eutheos-property](https://github.com/DavidFox998/eutheos-property)**.
+`ConductorHash S C` is a Boolean checker: it sorts the blocks of `C` by the seed `S` and asks whether every block's seed value is 0 modulo the prime `p5`. The Axiom-Zero tree proves the checker's characterisation — the check returns true exactly when every seed value in the list is divisible by `p5`. Two prose theorems that once sat in this file are quarantined (see `Quarantine/`); the checker and its characterisation are what remain, and they are proved.
 
-## 5. 1419 — seed that lives in eutheos-property
+## 5. 1419 — the witness study, stated as a study
 
-`1419 = 3×11×43 = 0x058B = 0000 0101 1000 1011` binary · 6 ones · popcount 6 · mod 211=153 — 4-bit truth table 16 rows.
+`1419 = 3×11×43 = 0x058B` · popcount 6 · `1419 mod 211 = 153`.
 
-The barrier machinery formalized here raises a concrete question: does any arithmetic object bypass BGS relativization, RR natural proofs, and AW algebrization simultaneously? The answer is yes — 1419 is such an object. Its study is formalized in **[eutheos-property](https://github.com/DavidFox998/eutheos-property)**: 35 brothers all satisfying the same barrier-bypass property P, arising 24× over uniform expectation, certified by `native_decide`.
+The study record: T = 1419 has exact circuit complexity 9 by the exhaustive ladder, and a 35-element family shares its stated properties (residue 153 mod 211, popcount 6, exact CC 9). A pre-declared test — Rock ∧ exact CC 9 ∧ non-large — has exactly one pass in its slice: 1419. That is the study's outcome, recorded in the companion repo **[eutheos-property](https://github.com/DavidFox998/eutheos-property)**.
 
-The chain continues: those 35 brothers form the discrete self-symmetry lattice at the heart of **[brothers-desert-proof](https://github.com/DavidFox998/brothers-desert-proof)** (Route D, Act IV), where their orbit structure mod 191 and mod 36863 closes the fourth independent RH proof. The barrier framework defined here is the starting point of that entire three-repo chain.
+What is not claimed: the predicate that would certify the witness inside this repo's definitions, `rock_is_ground`, does not elaborate in Lean. No compiling artifact yet connects the study to the machine's definitions. The study stands as an open study — interesting, recorded, and not yet Lean-closed. In the author's design, the same 35 brothers form a symmetry structure in **[brothers-desert-proof](https://github.com/DavidFox998/brothers-desert-proof)**; that route is design only, not audited, not cited as verified.
 
 ## Opera Numerorum — ensemble map
 
@@ -88,9 +144,9 @@ The chain continues: those 35 brothers form the discrete self-symmetry lattice a
 
 **[yang-mills-gap](https://github.com/DavidFox998/yang-mills-gap)** — Yang–Mills — SU(3) lattice mass gap at `β₀ = ln 8`
 
-**[p-vs-np](https://github.com/DavidFox998/p-vs-np)** — P vs NP — **This Repo** — mechanics; conditional `SAT ∉ P → P ≠ NP`
+**[p-vs-np](https://github.com/DavidFox998/p-vs-np)** — P vs NP — **This Repo** — the machine; conditional core `SAT ∉ P → P ≠ NP` as an implication, model finding, open witness study
 
-**[eutheos-property](https://github.com/DavidFox998/eutheos-property)** — Eutheos — barrier bypass via witness `T = 1419`
+**[eutheos-property](https://github.com/DavidFox998/eutheos-property)** — Eutheos — witness study `T = 1419` — open study; the link to the machine is not yet closed
 
 **[bost-connes](https://github.com/DavidFox998/bost-connes)** — Bost–Connes — arithmetic hub; `C(S₄) = 11.422 > 2√13`
 

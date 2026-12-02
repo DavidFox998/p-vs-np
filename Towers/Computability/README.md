@@ -1,35 +1,17 @@
-# Computability — Recursion Theory + TM Model
+# Computability — what can be computed at all
 
-### Overview
-Formalizes Turing machines, halting undecidability, arithmetical hierarchy Σ_n/Π_n — foundation for all complexity towers.
+Before asking what can be computed *quickly* (that is P versus NP), it helps to ask what can be computed *at all*. This area holds the oldest argument in the subject — diagonalization — and the scaffolding of the arithmetical hierarchy, the ladder that classifies problems by how many layers of "for all" and "there exists" their definitions need.
 
-Computability asks what can be computed at all, even with infinite time. Turing machine is simple computer: tape, head, states. Some problems like Halting (will program stop?) cannot be solved by any computer — proved by diagonalization. This tower builds that machine model used everywhere else.
+## What's in it
 
-TM as `structure TM where Q: Finset State, Σ: Finset Symbol, δ: Q×Σ → Q×Σ×Move, q0, q_accept`. Defines `Halting L := ∃ TM halts on all x∈L`. Proves `Halting ∉ decidable` via `diag(L)= ¬M_L(L)`. Arithmetical hierarchy: `Σ0=Π0=decidable`, `Σ_{n+1}=∃ y, Π_n`, `Π_{n+1}=∀ y, Σ_n`, `Δ_n=Σ_n∩Π_n`. Post hierarchy strictness. Provides concrete tableau bounds `tableau_bound n k = n^k * n^k *10`, `poly_bound n k = n^{2k+2}` with `tableau_32_1=10240 ≤ 1048576=poly_32_1` via `native_decide` — same as eutheos-property ClayPSubPpolyClean.lean.
+- `Computability.lean` — recognizers (machines that may run forever on a "no" answer), the diagonal argument, and computability vocabulary.
+- `ArithmeticalHierarchy.lean` — the Σ/Π hierarchy definitions and their basic shape.
+- `ComputabilityCollection.lean` — the index file that gathers the area into the library.
 
-### Methodology
-- TM concrete via `Finset` — not abstract
-- Halting via Cantor diagonalization — `M_L(L)` flip
-- Tableau as `t×(2t+1)` grid, each cell `O(log Q + log Σ)` bits, transition local `O(1)` gates — total `O(t²)` poly — concrete instance green via `native_decide`
-- Arithmetical hierarchy via alternating quantifiers — induction on n
-- No sorry: halting proof is 10 lines
+## What is proved here
 
-### Empirical Math Dependency
-- Turing 1936, Post 1944 hierarchy theorems — formalized
-- Hartmanis-Stearns time hierarchy uses same diagonalization
-- Concrete bounds `10240≤1048576` via `native_decide` — no external math
-- Axioms: classical trio
+- `exists_language_escaping_enumeration` — the diagonal argument itself: for every enumeration of languages by strings, some language is not in its range. This is Cantor's argument, it is genuine, it is proved with no axiom beyond the classical trio, and it is in the filing record.
 
-### Files
-- `Computability.lean` — TM, halting
-- `ArithmeticalHierarchy.lean` — Σ_n, Π_n
-- `ComputabilityCollection.lean`
+## What it is not
 
-### Results
-- Halting undecidable — 0 sorry
-- Arithmetical hierarchy strict
-- TM model reused by Space, PvsNP.CircuitComplexity (Cook-Levin tableau), Probabilistic (BPP), Interactive (IP verifier)
-- Tableau bounds provide P⊆P/poly non-trivial proof (not circular)
-
-### Dependencies
-- Mathlib Computability
+The famous undecidability results are **not** proved here as literature results. The halting problem's scaffolding type is an opaque placeholder; one former certificate (`Cert_Halt_RE`) is proved through a constant recognizer and says nothing about halting; and the former axioms for Rice's theorem and the halting problem's co-recognizability (`Cert_Rice_Theorem`, `Cert_Halt_Not_coRE`) were refutable as stated — their negations compile from this tree's own definitions — and are quarantined in `Quarantine/Computability.lean`. The arithmetical hierarchy's strictness axiom (`Cert_AH_Strict`) is quarantined in `Quarantine/ArithmeticalHierarchy.lean`; the Post-theorem statement in the main file is proved through the loose class model (see the Towers README) and is not cited as Post's theorem.

@@ -1,33 +1,20 @@
-# Common — Conductor Library — N=143
+# Common — the conductor constants
 
-### Overview
-Single source of truth for arithmetic constants all 10 other towers reuse. Kills N haunting loop where we rebuilt X0(143) 50 times because Mathlib doesn't have it. Provides `N=143, phi=120, g=13, h=10, p5=3993746143633` as `native_decide`.
+This folder holds the shared arithmetic constants for the whole library, in one place, so every other area uses the same numbers.
 
-Number 143 = 11×13 looks random but it's the workhorse of modern number theory. Its totient phi=120 = number of vertices of 120-cell + binary icosahedral group order. Its class number h=10 = denominator of 1/10 averaging factor in Navier-Stokes icosahedral proof + prefix chain length in P vs NP hash. Its prime p5=3993746143633 = BDP phase reversal prime for BSD. This folder stores those numbers once so we never rebuild them.
+The number at the centre is 143 = 11 × 13, the conductor of the elliptic curve 143a1 (the BSD programme's worked example). Around it sit the constants the programme uses again and again: Euler's totient φ(143) = 120, the genus 13 of the modular curve X₀(143), the class number 10 of ℚ(√−143), and a large prime, p5 = 3993746143633, used by the ConductorHash checker in the PvsNP area.
 
-Provides `ConductorRow` structure `{N, phi, g, h, p5}` with `conductor_table : List ConductorRow`. Main entry `N_143=143`, `phi_143=120`, `g_X0_143=13` (genus X0(143) = dim J0(143)), `h_neg143=10` (class number Q(√-143)), `p5_BDP=3993746143633`. Theorem `phi_143_eq : Nat.totient 143 = 120 := by native_decide`. Universal lookup `getConductor N := table.find? (·.N==N)`. Used by BSD (BSD rank), PvsNP.ConductorHash (prefix-respecting hash), Space (Ladner padding constant), Continuum (cardinal bound example).
+## What's in it
 
-### Methodology
-- Table-driven: `List ConductorRow` with `Option ℕ` for p5
-- `native_decide` for all numerical identities: `Nat.totient`, `%`, `==`
-- No sorry: `phi_143_eq` is rfl via Decidable
-- Extensible: 200 abelian varieties = 200 rows (N, phi, g, h, p5) — add via `⟨N, phi, g, h, some p5⟩`
+- `Conductor.lean` — one file. It defines a small data structure (`ConductorData`) holding the constants, states the totient value, the genus and class-number links, and the exceptional-prime set S₄ = {2, 3, 19, 191}.
 
-### Empirical Math Dependency
-- `Nat.totient` definition from Mathlib (Euler totient)
-- Genus formula `g(X0(N))` — classical: `g = 1 + mu/12 - e2/4 - e3/3 - e_inf/2` — value 13 from Cremona LMFDB for 143 — we provide as data, not proof
-- Class number `h(-143)=10` — analytic class number formula — value from LMFDB — we provide as data, verified via Sage, not proved in Lean
-- BDP prime `p5` — Bertolini-Darmon-Prasanna p-adic L-value — value from BSD tower computation — provided as data
-- All dependencies classical trio only: `propext, Classical.choice, Quot.sound`
+## What is proved here
 
-### Files
-- `Conductor.lean` — table, theorems, lookup
+Small arithmetic, proved properly:
 
-### Results
-- `phi_143=120` certified via `native_decide`
-- `N=143` available to all towers via `import Towers.Common.Conductor`
-- `p5` used by ConductorHash for prefix-respecting hash — ensures Hash-Extendability by construction
+- `conductor_phi_link` — φ(143) = 120, proved by kernel computation (`decide`), with no axiom beyond the classical trio. This theorem is in the filing record.
+- The genus and class-number links are stated as equalities between the stored constants and proved by `rfl` — they say the table is consistent with itself, nothing more.
 
-### Dependencies
-- Mathlib `Nat.totient`, `List.find?`
-- Lean core only
+## What it is not
+
+This folder does not prove anything about elliptic curves, modular curves, or class numbers from first principles. The genus and class number are recorded values — the class number h(ℚ(√−143)) = 10 is proved in the BSD programme's own repository, not here. An earlier version of this README said the constants were proved by `native_decide`; that is no longer how the totient is proved, and `native_decide` proofs do not pass this project's axiom gate in any case.

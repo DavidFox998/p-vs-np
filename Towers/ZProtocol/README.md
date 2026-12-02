@@ -1,39 +1,22 @@
-# ZProtocol — Honesty Framework — OPEN/CERT/CLAIM
+# ZProtocol — the honesty vocabulary
 
-### Overview
-Formalizes OPEN/CERT/CLAIM distinction — Z-Protocol that prevents false P vs NP claims. Enforces 0 sorry/admit/conjectural axiom via CI. This tower is why repo is 0 sorry.
+This small area holds the labels the project uses to talk about its own claims, so that a reader never has to guess how strongly a statement is being made:
 
-Many P vs NP proofs claim too much — say proved but have hidden assumption. Z-Protocol is honesty system: OPEN = conjecture stated as Prop with sorry (we don't know), CERT = theorem machine-checked with no sorry and only basic logic axioms (we know), CLAIM = says proved P≠NP but has hidden sorry or extra axioms (false claim). CI (continuous integration) automatically checks every file for forbidden words sorry/admit/axiom and checks print axioms = classical trio only. If any file contains sorry, CI fails — red X. This repo passes — green check — 0 sorry.
+- **OPEN** — stated, not known. A conjecture, honestly labelled.
+- **CERT** — machine-checked: a Lean theorem whose axiom footprint is the classical trio or less, with the print to show it.
+- **CLAIM** — asserted, but not machine-checked to that standard. A claim may still be true; it is simply not a certificate.
 
-### For Referee
-Defines `Status := OPEN | CERT | CLAIM` where `OPEN = ∃ (h: Prop), h stated with sorry (Clay hypothesis)`, `CERT = theorem with print axioms = [propext, Classical.choice, Quot.sound] and forbidden? = false (no sorry/admit/axiom keyword)`, `CLAIM = theorem claims P≠NP (type contains PneNP) but has sorry or axioms beyond trio (false claim)`. Defines `ForbiddenWords := ["sorry", "admit", "axiom"]` checker `def forbidden? (s:String) : Bool := s.contains "sorry" || s.contains "admit" || s.contains "axiom"` via String.contains. Defines `AxiomFree := (print axioms th) = [propext, Classical.choice, Quot.sound]` via Lean meta `Lean.Elab.Command`. Defines `ZProtocol` structure `where status: Status, cert: Option Certificate, claim: Option Claim, proof: status = CERT → cert.isSome ∧ claim.isNone`. MANIFEST LOCKED CI workflow `.github/workflows/ci.yml` from git history `Task339: Add MANIFEST LOCKED CI` — runs `lake build` + `grep -r "sorry" Towers --include="*.lean" | wc -l =0` + `grep -r "axiom" Towers --include="*.lean" | wc -l =0` + checks `print axioms` via `lake env lean --run check_axioms.lean`.
+Alongside the vocabulary, the area holds a small precision framework — a way of talking about digit-level accuracy that the wider programme uses when it compares computed values against certified intervals.
 
-### Methodology
-- `def forbidden? (s:String) : Bool` — String checker — `s.contains` via `Substring`
-- `def axiomFree? (th: Name) : IO Bool` — runs `print axioms th` via `Lean.Elab` and checks equals trio
-- `structure Protocol where status: Status, cert: Option Certificate, claim: Option Claim, proof: status = CERT → cert.isSome ∧ claim.isNone ∧ axiomFree?` — honesty as dependent type
-- CI workflow `ci.yml`: `on: push, pull_request`, jobs `build: runs-on: ubuntu-latest, steps: - uses: actions/checkout, - uses: leanprover/lean-action, - run: lake build, - run: lake env lean --run scripts/forbidden_check.lean, - run: lake env lean --run scripts/axiom_check.lean`
-- Forbidden check script: reads all `*.lean` in `Towers/`, checks `forbidden?` false — fails if any true
-- Axiom check script: for each theorem `PNP_Conditional_Resolution`, runs `print axioms` and asserts equals trio
-- No external dependencies — honesty is syntactic — Lean core only
+## What's in it
 
-### Empirical Math Dependency
-- Lean meta programming `print axioms` — Lean core `Lean.Elab.Command`
-- String containment `String.contains` — Lean core `Substring`
-- No external math — honesty is syntactic check — no theorems beyond `forbidden? = false → no sorry`
-- Axioms: Lean core only — `propext, Classical.choice, Quot.sound` — exactly trio we allow — self-referential but okay — trio is Lean's logic core, not conjectural math
+- `ZProtocolFramework.lean` — the status definitions and the precision framework.
+- `ZProtocolCollection.lean` — the index file that gathers the area into the library.
 
-### Files
-- `ZProtocolFramework.lean` — OPEN/CERT/CLAIM, `forbidden?`, `axiomFree?`, `Protocol` structure, `Status`
-- `ZProtocolCollection.lean` — index of all ZProtocol results
+## What is proved here
 
-### Results
-- Z-Protocol defined — `Status` inductive with 3 values
-- `forbidden?` checker — 0 sorry
-- `axiomFree?` checker — via meta
-- This repo passes: `0 sorry, 0 admit, 0 conjectural axiom` — CI green check — `lake build` 225 bricks
-- Provides machine-checked honesty for P vs NP conditional certificate — ensures we don't claim P≠NP unconditionally — only `SAT ∉ P → P≠NP` with classical trio
+Small lemmas about the framework's own definitions — for example, that digit precision is monotone (more digits never means less precision). They are exactly what they appear to be: facts about the labelling machinery, proved trio-only.
 
-### Dependencies
-- Lean core only — no Mathlib — `String`, `List`, `Lean.Elab`
-- No dependency on other towers — foundation — other towers depend on it for CI
+## What it is not
+
+This area is not a verification engine, and it does not by itself make any other area's claims true. The Axiom-Zero gate that the current record actually stands on — build exit 0, zero axiom declarations, zero real sorrys, and a fresh `#print axioms` on every cited theorem — was run as an audit, by hand and by script, and its results are reported in the presentation (P1.html). The vocabulary here is how the project *talks* about that standard; the standard itself is the prints.

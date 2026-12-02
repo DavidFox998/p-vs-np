@@ -1,38 +1,18 @@
-# Space — Space Complexity + Savitch + Immerman + Ladner
+# Space — computation measured by memory
 
-### Overview
-Formalizes space classes L, NL, PSPACE, Savitch NSPACE(s)⊆DSPACE(s²), Immerman-Szelepcsényi NL=coNL, Ladner NP-intermediate, space hierarchy.
+Time is one budget; memory is another. This area is about the second one: problems sorted by how much workspace they need, from logarithmic memory (L, NL) up to polynomial memory (PSPACE). Two classical results live here. Savitch's theorem (1970) says guessing saves at most a squaring of memory. The Immerman–Szelepcsényi theorem (1987–88) says that for memory-bounded guessing, proving "there is no path" is exactly as easy as finding one (NL = coNL).
 
-Time is steps, space is memory used. L = log memory (tiny), NL = nondeterministic log memory (guess path), PSPACE = poly memory (like chess). Savitch proved nondeterministic space can be simulated deterministically with squared memory — surprising: guessing doesn't save much memory. NL=coNL says if you can find path from s to t with log memory, you can prove no path with log memory — complement easy for space (not for time). Ladner says if P≠NP then there are problems between P and NP-complete — not easy, not hardest — intermediate.
+## What's in it
 
-Defines `DSPACE(s) := ∃ TM uses ≤s(n) cells on input n`, `NSPACE(s)`, `L=DSPACE(log n)`, `NL=NSPACE(log n)`, `PSPACE=∪_k DSPACE(n^k)`. Savitch: `CAN_YIELD(c1,c2,2^k)` = ∃ middle config `cmid` such that `CAN_YIELD(c1,cmid,2^{k-1}) ∧ CAN_YIELD(cmid,c2,2^{k-1})` — recursion depth `k=log t` where `t=2^{O(s)}` configs, space `O(k·s)=O(s²)` for `s≥log n`. `NSPACE(s)⊆DSPACE(s²)`. Immerman-Szelepcsényi: inductive counting `count_k = |{v | s→≤k v}|` — `count_0=1`, `count_{k+1}` via `∀ u, (s→≤k u → ∃ w, u→w ∧ ...)` — `NL=coNL` via `¬(s→*t) ↔ count = |{v | s→* v and v≠t}|`. Ladner: delayed diagonalization + padding `L = { x | x∈SAT and g(|x|) even }` where `g(n)` = minimal `i` not yet diagonalized against `i`-th poly-time reduction `f_i` — `g` grows slowly `O(log log n)` via gap creation — `L` NP-intermediate if P≠NP.
+- `Savitch.lean` — reachability in a graph, and the midpoint-splitting fact at the heart of Savitch's argument.
+- `SpaceComplexity.lean` — the space-class definitions (DSPACE, NSPACE, L, NL, PSPACE) in this tree's model, and class-level statements built on them.
+- `LadnerTheorem.lean` — padding arguments and the shape of Ladner's theorem (if P ≠ NP, problems exist that are neither in P nor NP-complete).
+- `SpaceCollection.lean` — the index file that gathers the area into the library.
 
-### Methodology
-- Space via TM config graph — config = `(state, head pos, tape contents up to s)` — `|configs| = 2^{O(s)}`
-- Savitch via middle-first search — recursion `CAN_YIELD(c1,c2,2^k)` — middle config enumeration `2^{O(s)}` possibilities — space reuse — depth `O(s)` — total `O(s²)`
-- Immerman via `count_k` induction — `count_0=1`, to compute `count_{k+1}`: for each `v`, check if `∃ u, count_k includes u and u→v` — uses `count_k` as subroutine — `O(log n)` space for counter
-- Ladner via function `g(n)` minimal `i` where diagonalization not yet succeeded — `g` computable in `2^{O(g(n))}` time — padding ensures `L` not P and not NP-complete
-- Concrete bounds: `DSPACE(log n) ⊆ P` via `|configs|=2^{O(log n)}=poly(n)` — DFS over config graph poly time
+## What is proved here
 
-### Empirical Math Dependency
-- Savitch 1970 NSPACE(s)⊆DSPACE(s²) — proved — middle-first search
-- Immerman 1988, Szelepcsényi 1987 NL=coNL — proved — inductive counting
-- Ladner 1975 NP-intermediate — proved — delayed diagonalization
-- Space hierarchy theorem `DSPACE(o(s)) ⊂ DSPACE(s)` via diagonalization — same as time hierarchy Hartmanis-Stearns
-- Axioms: classical trio
+- `savitch_squaring` — reachability in m + n steps splits at a midpoint: you can get from a to c in m + n steps exactly when some middle point b is reachable in m steps with c reachable from b in n. This is the genuine combinatorial core of Savitch's argument, proved for an abstract relation, no axiom beyond propext. In the filing record.
 
-### Files
-- `SpaceComplexity.lean` — L, NL, PSPACE, config graph
-- `Savitch.lean` — Savitch theorem `NSPACE(s)⊆DSPACE(s²)`, corollary `PSPACE=NPSPACE`
-- `SpaceCollection.lean` — index
-- `LadnerTheorem.lean` — Ladner theorem `P≠NP → ∃ NP-intermediate`
+## What it is not
 
-### Results
-- Savitch PSPACE=NPSPACE — 0 sorry — `CAN_YIELD` recursive
-- NL=coNL — 0 sorry — inductive counting
-- Ladner — if P≠NP then NP-intermediate exists — 0 sorry — delayed diagonalization
-- L⊆P⊆PSPACE chain — `L ⊆ P` via config graph poly time
-- Provides space hierarchy used by PvsNP.Hierarchy and IP=PSPACE, and Ladner used by Barriers for NP-intermediate
-
-### Dependencies
-- `Towers.Computability.Computability`, Mathlib
+The named theorems — Savitch's NSPACE ⊆ DSPACE², Immerman–Szelepcsényi, Ladner — are present as statements whose proofs run through this tree's loose class model (see the Towers README: in this model the space classes are universal, so the statements hold by the definitions' shape). They are **not** cited anywhere as the literature results. The space hierarchy axiom was refutable as stated and is quarantined in `Quarantine/Hierarchy.lean`.

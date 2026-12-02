@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P1 — P versus NP: A Conditional Core, a Model Finding, an Open Study</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; margin: 0; background: #faf8f4; color: #1a1a1a; }
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1 { font-size: 1.65rem; line-height: 1.3; margin-bottom: 0.25rem; }
+  .sub { color: #555; font-style: italic; margin-bottom: 2.5rem; }
+  h2 { font-size: 1.15rem; margin-top: 2.75rem; border-bottom: 1px solid #ccc; padding-bottom: 0.3rem; }
+  pre { background: #f0ece4; padding: 1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.45; }
+  code { font-size: 0.92em; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid #ddd; vertical-align: top; }
+  th { border-bottom: 2px solid #999; }
+  .print { font-family: 'Courier New', monospace; font-size: 0.82rem; white-space: nowrap; }
+  .note { background: #f0ece4; padding: 0.75rem 1rem; margin: 1rem 0; }
+  footer { margin-top: 3.5rem; color: #666; font-size: 0.85rem; border-top: 1px solid #ccc; padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>P versus NP — a conditional core, a model finding, an open study</h1>
+<p class="sub">P1 · Exposition record for JSP-000002 (MathDB pilot #315853). This page is written to be read by a layperson, a user, an engineer, a programmer, and a doctor — same words for all five. Every theorem cited below carries its fresh <code>#print axioms</code> footprint. The only axioms anywhere are the classical trio — propext, Classical.choice, Quot.sound.</p>
+
+<h2>About this work</h2>
+
+<p>This is an exposition — a clear, honest account of what we have built, what we have proved, and what is still open — on one of the biggest open questions in computer science: P versus NP.</p>
+
+<p>In plain language: P versus NP asks whether every problem whose answer can be checked quickly can also be solved quickly. Nobody knows. This work does not answer that question. It does not claim to.</p>
+
+<p>What this work does have is three parts, and it helps to keep them separate:</p>
+
+<p><strong>1. The machine — p-vs-np.</strong> This is the framework. It defines the question precisely, and it defines what a valid certificate — a proof — would have to look like. Think of it as the workbench.</p>
+
+<p><strong>2. The output — eutheos-property.</strong> This is what the machine produces when we run a study on it. The study looks at a particular witness, T = 1419, and a family around it. Think of it as one experiment on the workbench.</p>
+
+<p><strong>3. The route — brothers-desert-proof.</strong> This is a route we are exploring in the author's design, using a symmetry structure called the 35 brothers. It has not been audited. It is listed here as design only, and it is not cited as verified work.</p>
+
+<p><strong>What this filing is:</strong> an Exposition filing for JSP-000002. It establishes priority and a public candidate record. It does not claim a Solution. It does not claim payment or proof.</p>
+
+<h2>§I &nbsp;The conditional core — what is actually proved</h2>
+
+<p>Let’s start with what is proved, because that part is solid and easy to state.</p>
+
+<p>The Clay statement is written in the tree as <code>PNP_ClayStatement := PneNP</code>, where <code>PeqNP := ∀ L : Language, InNP L → InP L</code> and <code>PneNP := ¬PeqNP</code>. In words: PeqNP says every language in NP is also in P. PneNP says that is false — P is not equal to NP.</p>
+
+<p>One theorem connects the standard gates to that statement. It is proved outright — from its hypotheses, which are stated, not discharged:</p>
+
+<pre>def PNP_Gate1_CookLevin : Prop :=
+  InNP SATLanguage ∧
+  ∀ L : Language, InNP L →
+    ∃ (f : BStr → BStr) (T : ℕ → ℕ), IsPolyBound T ∧
+    ∀ w : BStr, w ∈ L ↔ f w ∈ SATLanguage
+
+def PNP_Gate2_SATnotInP : Prop := ¬InP SATLanguage
+
+theorem pnp_clay_combinator
+    (h1 : PNP_Gate1_CookLevin)
+    (h2 : PNP_Gate2_SATnotInP) :
+    PNP_ClayStatement</pre>
+
+<p class="print">'TheoremaAureum.Towers.PvsNP.ClayStatement.pnp_clay_combinator' depends on axioms: [propext]</p>
+
+<p>What this says, plainly: <em>if</em> SAT is NP-complete (Gate 1) <em>and</em> SAT is not in P (Gate 2), <em>then</em> P ≠ NP. The implication itself is a Lean proof, depending on no axiom beyond propext.</p>
+
+<p>Here is the part to hold onto: Gate 2 is the Clay problem itself, and it remains open. Nothing in this record discharges it. We prove the “if … then …”, we do not prove the “if.”</p>
+
+<p>The companion is also proved: <code>PeqNP_implies_SAT_in_P</code> — if P = NP then SAT ∈ P — at [propext]. Same shape, same honesty: a conditional, not a discharge.</p>
+
+<p>If you are a programmer: read the two Gates as function signatures. The theorem is a function from Gate 1 + Gate 2 to the Clay statement. We have the function. We do not have Gate 2.</p>
+
+<h2>§II &nbsp;What else is proved — the structural record</h2>
+
+<p>Alongside the core is a short list of structural theorems. These are facts of combinatorics, order theory, set theory, and arithmetic, proved in the same build. They are not complexity-class results, and they are not cited as such. An engineer or programmer can check each one by its file, theorem name, and axiom footprint below.</p>
+
+<table>
+<tr><th>Theorem</th><th>What it asserts, in plain words</th><th>#print axioms</th></tr>
+<tr><td><code>shannon_counting_argument</code></td><td>Counting bound: below the stated size threshold, some Boolean function admits no representation of the given folded form — a genuine counting argument.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>savitch_squaring</code></td><td>Reachability in m + n steps splits at a midpoint: reaches_in R (m+n) a c ↔ ∃ b, reaches_in R m a b ∧ reaches_in R n b c.</td><td class="print">[propext]</td></tr>
+<tr><td><code>LFP_minimal</code></td><td>Knaster–Tarski: the least fixed point of a monotone map on a complete lattice lies below every pre-fixed point.</td><td class="print">[propext, Quot.sound]</td></tr>
+<tr><td><code>exists_language_escaping_enumeration</code></td><td>Diagonalization: for every enumeration of languages by strings, some language is not in its range.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>Cert_PH_UpwardClosed</code></td><td>Inside the tree's own hierarchy definitions: PHSigma n L → PHSigma (n+1) L. A fact about our definitions, not a literature hierarchy theorem.</td><td class="print">[propext]</td></tr>
+<tr><td><code>PHDelta_self_complement_succ</code></td><td>Inside the same definitions: PHDelta (n+1) is closed under complement. Again, a fact about our definitions.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>konig_summary</code></td><td>König/Cantor package: ℵ₀ &lt; continuum, the aleph sequence is strictly increasing, with the stated bound components.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>Cert_GCH_Beth_Aleph</code></td><td>Conditional on the GCH hypothesis as stated (∀ n, 2^ℵₙ = ℵₙ₊₁): the beth sequence equals the aleph sequence.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>minPolyK_Q_irreducible</code></td><td>The minimal polynomial X² − X + 36 over ℚ (discriminant −143) is irreducible.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>E143_discriminant</code></td><td>The discriminant of the curve E143 is −1859.</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+<tr><td><code>conductor_phi_link</code></td><td>φ(143) = 120, by kernel computation (<code>decide</code>).</td><td class="print">[propext, Classical.choice, Quot.sound]</td></tr>
+</table>
+
+<p>Three further theorems are true facts <em>about this formalization's own class definitions</em>, and are cited only with that disclosure attached (see §III): <code>P_subset_NP</code> [propext], <code>InP_comp</code> [propext], <code>PneNP_iff</code> [propext, Classical.choice, Quot.sound] — PneNP holds iff some language is in NP but not in P, by the definitions as written.</p>
+
+<h2>§III &nbsp;The model finding — what the audit found about our own tree</h2>
+
+<p>This exposition's second result is a finding about the tree itself, proved by compilation during the Axiom-Zero pass. We are stating it here, not hiding it, because a layperson, an engineer, and a doctor all deserve the same honesty: if our first model was loose, we say so.</p>
+
+<div class="note">
+<p><strong>In this tree's abstract model, <code>InP L</code> and <code>InNP L</code> hold for every language L.</strong> The definitions ask only for <em>some</em> Bool function agreeing with membership and <em>some</em> polynomial bound. The bound is never tied to the function's runtime, so the classical membership function always qualifies. The tree proves this itself: <code>InP_universal</code> and <code>InNP_universal</code> are theorems, each at [propext, Classical.choice, Quot.sound]. <code>SATLanguage</code> as defined does not depend on its input at all.</p>
+</div>
+
+<p>What follows from that, all verified on the post-pass tree (39 modules, build exit 0; axiom declarations: 0; real <code>sorry</code> tactics in code: 0):</p>
+
+<ul>
+<li>22 former certificate axioms are now trio-only theorems — but every proof goes through the universality above, a refutable antecedent, or a contentless statement. <strong>They are not cited anywhere in this record as the literature results their names suggest.</strong></li>
+<li>19 axioms were quarantined with their dependents (41 items, verbatim, excluded from build and from this record). 10 of the 19 are <em>refutable as stated</em> — their negations compile from the tree's own definitions. Every theorem that depended on a quarantined axiom was quarantined with it.</li>
+<li>What survives is §I and §II: a conditional core and a structural record. That smaller, true record is the filing.</li>
+</ul>
+
+<p>If you are a doctor reading this: think of it as a lab finding that the first assay was too permissive — it returned positive for every sample. We did not publish the positives. We quarantined them, kept the controls that hold, and reported the assay problem itself.</p>
+
+<h2>§IV &nbsp;The output, as open study — the witness T = 1419</h2>
+
+<p>Now the experiment on the workbench.</p>
+
+<p>The witness study, stated as study record: T = 1419 = 3·11·43; popcount(T) = 6; T mod 211 = 153; exact circuit complexity CC(T) = 9 by the exhaustive ladder; a 35-element family sharing the stated properties. The pre-declared test — Rock (residue 153 mod 211 ∧ popcount 6) ∧ exact CC 9 ∧ non-large — has exactly one pass in its slice: 1419. This is Beacon's study record; the CC ladder was not re-run in the audit.</p>
+
+<p><strong>The link between machine and output is not closed.</strong> The predicate that would certify the witness, <code>rock_is_ground</code>, does not elaborate in Lean (verified two independent ways). No compiling artifact yet takes the machine's definitions and discharges the witness. The study stands as an open study, not as Lean-verified output.</p>
+
+<p>In plain words: we have an interesting experiment, we have its result written down, and we do not yet have a Lean proof that connects the experiment to the machine’s definitions. Saying otherwise would be advertising, not science.</p>
+
+<h2>§V &nbsp;What stays open</h2>
+
+<ul>
+<li>P versus NP itself — Gate 2 above is the conjecture, undischarged.</li>
+<li>A derivation rule for T — why 1419, from the machine's own principles, is not established.</li>
+<li>The bypass property's proof status — the study outcome of §IV is a record, not a proof.</li>
+<li>The Model Repair outcome — a separate rebuild (real runtime-tied definitions) is scoped in parallel; nothing in this record waits for it or is rewritten by it.</li>
+</ul>
+
+<p>Nothing is asked to be taken on trust. Every claim above points to its file, theorem, and axiom footprint. If you are a layperson, the story is: conditional core proved, model problem found and quarantined, experiment recorded but not yet Lean-closed, big question still open. If you are an engineer, programmer, or doctor, the table and prints are the checkable part.</p>
+
+<footer>
+Fixed version: p-vs-np, commit [NEW COMMIT HASH], tag <code>p1-exposition-2026-12-01</code>, DOI [NEW DOI — to be filled at 2A-2, replacing 10.5281/zenodo.24733913 which was the superseded version]. Presentation P1 in this repo. Filing tier: Exposition. This record does not claim a solution of P versus NP in either direction. Author: Fox, David.
+</footer>
+
+</main>
+</body>
+</html>

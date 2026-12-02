@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "P versus NP — Conditional Resolution Certificate"
+title: "P versus NP — A Conditional Core, a Model Finding, an Open Study"
 message: "If you use this software, please cite it as below."
 type: software
 authors:
@@ -17,4 +17,4 @@ keywords:
   - "Lean 4"
   - "formal verification"
   - "Opera Numerorum"
-abstract: "Lean 4 formalization of the formal certificate for the conditional implication SAT ∉ P → P ≠ NP, together with its explicitly recorded computational-complexity hypothesis. This repository is part of David Fox's Opera Numerorum ensemble."
+abstract: "An exposition of our work on P versus NP: a conditional core proved in Lean — if SAT is NP-complete and SAT is not in P, then P ≠ NP — plus a short structural record, plus a model finding proved by compilation (the first complexity model was degenerate, and the theorems depending on it are quarantined, not cited as literature results), plus an open witness study T = 1419 whose machine-to-output link is not yet closed. P versus NP itself remains open. Exposition filing for JSP-000002, not a Solution claim."

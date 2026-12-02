@@ -1,32 +1,16 @@
-# Approximation — Hardness of Approximation
+# Approximation — how well can a hard problem be approximated?
 
-### Overview
-Formalizes approximability classes APX, PTAS, gap-preserving reductions, PCP connection, inapproximability up to Håstad.
+Some problems are hard to solve exactly but easy to solve *nearly* — a delivery route within a few percent of the shortest possible, for example. This area defines the standard vocabulary for that question: approximation ratios, the class APX (problems with a constant-factor approximation), PTAS (schemes that get as close as you like), and gap-preserving reductions (translations between problems that keep the approximation gap intact).
 
-Some problems we can't solve exactly, but can approximate — like traveling salesman within 2× optimal. This tower formalizes which problems can be approximated and which can't — and proves some can't be approximated unless P=NP.
+## What's in it
 
-Defines approximation ratio `α≥1`, `APX := ∃ α, HasPolyTimeαApprox`, `PTAS := ∀ ε>0, HasPolyTime(1+ε)Approx`, gap-preserving reductions `L ≤_gap L'`, PCP theorem statement `NP = PCP(O(log n), O(1))` as certified theorem skeleton, Håstad 3-SAT inapproximability 7/8+ε. Uses CircuitComplexity Shannon bound for counting.
+- `ApproximationComplexity.lean` — the definitions: approximation ratios, APX, PTAS, gap-preserving reductions, and the shapes of the PCP theorem and Håstad's inapproximability result, stated in this tree's complexity model.
+- `ApproximationCollection.lean` — the index file that gathers the area into the library.
 
-### Methodology
-- Approximation ratio via `Real` — `∃ alg, ∀ instance, cost(alg) ≤ α·OPT`
-- Gap reduction: `YES → val≥c, NO → val≤s` with gap `c/s`
-- PCP via verifier using `O(log n)` random bits, `O(1)` queries — statement only, proof via Razborov-Rudich barrier discussion
-- Håstad linearity test `x⊕y⊕z = b` — 7/8 bound via Fourier analysis skeleton
+## What is proved here
 
-### Empirical Math Dependency
-- PCP theorem Arora et al 1998 — statement formalized, proof external
-- Håstad 2001 3-SAT hardness 7/8+ε — statement formalized
-- Shannon counting from PvsNP.CircuitComplexity
-- Axioms: classical trio
+The definitions themselves, and the small facts that follow from them inside this tree's model. Read the Towers README first for the model finding: this tree's `InP`/`InNP` definitions are loose enough that every language qualifies, so class-level statements proved from them are facts about the definitions, not about approximation in the literature's sense.
 
-### Files
-- `ApproximationComplexity.lean` — APX, PTAS definitions, gap reductions
-- `ApproximationCollection.lean` — index
+## What it is not
 
-### Results
-- APX, PTAS definitions axiom-free
-- Gap-preserving reduction framework
-- Inapproximability conditional on P≠NP — used by Barriers Natural Proofs largeness discussion
-
-### Dependencies
-- `Towers.PvsNP.Complexity`, Mathlib
+The PCP theorem is **not** proved here, and neither is Håstad's 7/8 + ε inapproximability bound for MaxSAT. One former axiom carrying the Håstad statement (`Cert_MaxSAT_Hastad`) was refutable as stated and is quarantined in `Quarantine/ApproximationComplexity.lean`. The statement named `Cert_PCP_Theorem` in the main file has a contentless form (it ends in `True`) and is not cited anywhere as the PCP theorem.

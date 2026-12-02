@@ -1,36 +1,19 @@
-# Interactive — IP = PSPACE
+# Interactive — proofs by conversation
 
-### Overview
-Formalizes interactive proofs, sum-check protocol, IP⊆PSPACE, PSPACE⊆IP (LFKN/Shamir). Provides non-relativizing + algebrizing technique example that bypasses BGS but not AW.
+An ordinary proof is a document: one person writes it, another checks it alone. An interactive proof is a conversation: a verifier asks questions — some of them random, so the answers cannot be prepared in advance — and a prover answers. The surprise of the subject is how powerful the conversation is: the famous theorem IP = PSPACE (1990–92) says it reaches exactly the problems solvable with polynomial memory.
 
-Normal proof you write and verifier checks alone. Interactive proof you have conversation: verifier asks random questions, prover answers. Surprisingly, this conversation can prove anything that needs polynomial memory — IP=PSPACE. Example: prove you know Sudoku solution without revealing it — verifier asks random row, you prove row valid without showing whole solution. Sum-check is key trick: to check sum of huge polynomial over 2^n points (2^100 huge), verifier asks prover for univariate polynomial, checks two points, picks random spot, recurses — 100 rounds instead of 2^100 checks.
+This area defines that vocabulary in this tree's model, and works out the algebra of the sum-check protocol, the conversation pattern at the heart of the subject.
 
-Defines `IP[L] := ∃ P prover unbounded, ∀ V probabilistic poly-time verifier, completeness Pr[V accepts x∈L] ≥2/3, soundness Pr[V accepts x∉L] ≤1/3`. Defines `PSPACE := ∪_k DSPACE(n^k)`. Sum-check protocol for `∑_{x∈{0,1}^n} g(x)=S` where `g: F^n → F` low-degree `d` per variable, `|F| > 2^n * d`: Round i: prover sends `g_i(X)=∑_{x_{i+1}..x_n} g(r1..r_{i-1}, X, x_{i+1}..)`, degree d univariate, verifier checks `g_i(0)+g_i(1)=S_{i-1}`, picks random `r_i∈F`, sets `S_i=g_i(r_i)`, recurses. Final check `g(r1..rn)=S_n` via direct query. Schwartz-Zippel lemma `Pr_{r∈F}[g(r)=0] ≤ d·n/|F|` for non-zero degree-d polynomial — soundness `d·n/|F|`. LFKN 1990: coNP⊆IP via arithmetization of UNSAT `∀ x ¬φ(x)` → `∑ (1-φ̂)=2^n`. Shamir 1992: PSPACE⊆IP via TQBF `Q1x1...Qnxn φ` → arithmetic `∏_{x} φ̂` for ∀, `∑_{x} φ̂` for ∃ with degree reduction via `∀x P(x) → P(0)·P(1)` trick. IP⊆PSPACE via optimal prover in PSPACE — enumerate all prover strategies `2^{poly}` via recursion.
+## What's in it
 
-### Methodology
-- Interactive protocol as `List (Challenge × Response)` where `Challenge = F`, `Response = Polynomial`
-- Sum-check via induction on `n` — prover sends degree-d poly, verifier checks two points via `eval`
-- Schwartz-Zippel via induction on variables — `g≠0 → ∃ variable where coefficient ≠0 → Pr ≤ d/|F| + ...`
-- Arithmetization: Boolean `x∧y → x·y`, `¬x → 1-x`, `x∨y → 1-(1-x)(1-y)` over field `F_p` with `p > 2^n`
-- TQBF `Q1x1...Qnxn φ` → `Q̂1x1...Q̂nxn φ̂` where `Q̂i = ∑_{x_i∈{0,1}}` if ∃, `∏_{x_i∈{0,1}}` if ∀, with linearization `∀x P(x) → P(0)·P(1)` to keep degree low
-- IP⊆PSPACE via game tree evaluation — `∃ prover strategy` = `max_{prover} min_{verifier randomness}` in PSPACE via recursion
+- `InteractiveProofs.lean` — the definitions: interactive classes, arithmetization vocabulary, and the shapes of the LFKN and Shamir arguments.
+- `SumCheck.lean` — the sum-check protocol's algebra: how a sum over all Boolean inputs splits, round by round.
 
-### Empirical Math Dependency
-- LFKN Lund-Fortnow-Karloff-Nisan 1990 coNP⊆IP — statement formalized, proof skeleton via sum-check
-- Shamir 1992 PSPACE⊆IP — TQBF arithmetization — statement formalized
-- Schwartz-Zippel lemma 1980 — proved in Mathlib — `Pr[g(r)=0] ≤ deg/|F|`
-- QBF PSPACE-complete — from Space tower
-- Axioms: classical trio
+## What is proved here
 
-### Files
-- `InteractiveProofs.lean` — IP, PSPACE, completeness/soundness, IP⊆PSPACE, PSPACE⊆IP statements
-- `SumCheck.lean` — sum-check protocol, Schwartz-Zippel, arithmetization
+- The sum-check algebra in `SumCheck.lean` — the splitting lemmas that decompose a Boolean sum one variable at a time. Small, exact, and genuine.
+- Class-level statements in `InteractiveProofs.lean` are proved *inside this tree's model* — and the model is loose (see the Towers README: every language is in PSPACE here, by definition shape). So the statements named after Shamir and Goldwasser–Sipser are true of these definitions and are **not** cited as IP = PSPACE or as the literature results.
 
-### Results
-- IP definitions axiom-free — 0 sorry
-- Sum-check protocol verified — completeness/soundness via Schwartz-Zippel
-- IP=PSPACE theorem statements — 0 sorry for definitions, proofs skeleton
-- Provides non-relativizing + algebrizing technique example: IP=PSPACE uses algebraic extension (arithmetization) — shows algebrization barrier (AW) is needed — technique that proves IP=PSPACE cannot separate P vs NP via algebrization
+## What it is not
 
-### Dependencies
-- `Towers.Space.SpaceComplexity` (PSPACE), `Towers.PvsNP.Complexity`, Mathlib Polynomial
+IP = PSPACE is not proved in this repository. Nothing here is cited as a formalization of LFKN or Shamir. If a future model repair (a rebuild with runtime-tied definitions, scoped separately) ever makes the real theorem statable, it will be stated then — not back-filled into this record.

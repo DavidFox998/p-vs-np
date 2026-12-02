@@ -1,3 +1,5 @@
+> **STALE — see README / P1.html for current record. Do not build from any claim in this file until it is rewritten to the signed Axiom-Zero record.**
+
 # AGENTS.md — p-vs-np (THE MACHINE)
 
 ## Role: MACHINE

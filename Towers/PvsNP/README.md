@@ -1,58 +1,44 @@
-# PvsNP — Conditional Compiler + ConductorHash + Barriers — Core Tower
+# PvsNP — the centre of the tree
 
-The tower the repo is named for: the complexity-class model, the three barrier formalizations, the ConductorHash machine, and the conditional resolution certificate.
+This is the area the repository is named for. It holds the definitions of P and NP that everything else is stated in, the one theorem the filing is built on, the ConductorHash checker, and — stated plainly — the material the audit found wanting.
 
-## Overview
+Start with the definitions, because everything in this folder depends on how they are shaped. A language is a set of Boolean strings. `InP L` says: some Boolean function agrees with membership in L, and some polynomial bound exists. `InNP L` says the same with a verifier shape. The catch, proved by compilation in the Axiom-Zero pass: the bound is never tied to the function's runtime, so the classical membership function always qualifies — **`InP L` and `InNP L` hold for every language L** (`InP_universal`, `InNP_universal`). The model is degenerate. That finding is a result of this work, and it sorts everything below.
 
-Everything here speaks one language, defined in `Complexity.lean`: languages are sets of boolean strings (`BStr := List Bool`), `InP` means a polynomial-time decider exists, `InNP` means a polynomial-time verifier `V w c` exists, and `PeqNP := ∀ L, InNP L → InP L`. On top of that model the tower builds four things:
+## What's in it
 
-1. **The separation model** — `P_subset_NP`, `PneNP_iff`, closure properties, and the conditional resolution `PNP_Conditional_Resolution : SAT ∉ P → P ≠ NP` (Cook-Levin + verifier certificates).
-2. **The hierarchy scaffolding** — time/space hierarchy, padding argument, the polynomial hierarchy (`PH.PHSigma/PHPi/PHDelta`), Karp-Lipton fully graduated (`karp_lipton_main`), counting classes (#P, PP), descriptive complexity (∃SO, Fagin witnesses), EF games.
-3. **The barriers** — `Barriers.lean` formalizes the three known obstacles: BGS relativization (oracle worlds `RelativePeqNP A` and its negation both consistent — `barrier_relativization_consistency`), RR natural proofs (`Cert_PNP_NaturalProofs`), AW algebrization (`algebrization_both_worlds`). Conclusion: **`relativizing_proof_must_fail`** — a relativizing proof of P≠NP cannot exist.
-4. **The ConductorHash machine** — sorts blocks by seed `S`, checks `sum_{i≤k} S(vi) mod p5 == 0` for every prefix (`IsPrefixRespecting`), with `FORCE`/`CliqueExtract` and the collapse conditional `conditional_collapse_becomes_unconditional`. This is the machine that asked the question answered by the companion repo [eutheos-property](https://github.com/DavidFox998/eutheos-property): witness 1419 = 3×11×43, exact 9-gate complexity, bypasses all three barriers.
+- `Complexity.lean` — the definitions (languages, `InP`, `InNP`, `InPSPACE`, relativized classes, the universality theorems above), plus closure facts. `P_subset_NP`, `InP_comp`, and `PneNP_iff` are true facts *about these definitions* and are cited only with the finding attached.
+- `ClayStatement.lean` — the Clay statement (`PNP_ClayStatement := PneNP`), the two Gates, and the conditional core below.
+- `CircuitComplexity.lean` — circuit definitions, the Shannon counting argument, and `SATLanguage`.
+- `Barriers.lean` — the barrier statements (relativization, natural proofs, algebrization), in the state described below.
+- `PolynomialHierarchy.lean` and `PHStructure.lean` — the hierarchy definitions and their structural facts.
+- `CountingComplexity.lean` — counting classes (#P, PP) and their shapes.
+- `DescriptiveComplexity.lean` — logical descriptions of classes (existential second-order logic and friends), over an opaque satisfaction placeholder.
+- `EFGames.lean` — Ehrenfeucht–Fraïssé game definitions.
+- `FaginFragment.lean` — the encoding of 3-colourability as an existential second-order sentence.
+- `Hierarchy.lean` — padding arguments and hierarchy shapes.
+- `ImmermanVardi.lean` — least fixed points: the Knaster–Tarski core.
+- `KarpLipton.lean` — the Karp–Lipton conditional, as bricks.
+- `ConductorHash.lean` — the prefix checker (see the repo README, §4).
+- `PvsNPCertificate.lean` and `PvsNPCollection.lean` — summary and index modules.
 
-## Files
+## What is proved here — the filing record
 
-| File | Role |
-|---|---|
-| `Complexity.lean` | Core model: `BStr`, `Language`, `InP`, `InNP`, `PeqNP`, `PneNP`, closure theorems |
-| `Hierarchy.lean` | Time/space hierarchy axioms, padding `PeqNP ↔ EXP=NEXP` |
-| `CircuitComplexity.lean` | `PolyCircuitFamily`, Shannon counting `num_bool_funs`, `SATLanguage`, Cook-Levin cert axiom |
-| `Barriers.lean` | BGS oracle axioms, RR natural proofs, AW algebrization — `relativizing_proof_must_fail` |
-| `ClayStatement.lean` | `PNP_ClayStatement := PneNP`, gates, `PNP_CLAY_CERTIFICATE` (conditional on `Cert_PNP_Separation`) |
-| `ConductorHash.lean` | `ConductorHash`, `IsPrefixRespecting`, `FORCE`, collapse conditional — 4 marked open points |
-| `PolynomialHierarchy.lean` | `PHSigma/PHPi/PHDelta`, collapse under PeqNP |
-| `KarpLipton.lean` | **Fully graduated** — `karp_lipton_main`, 0 axioms 0 sorry |
-| `PHStructure.lean` | Pure PH structure — 0 axioms 0 sorry |
-| `CountingComplexity.lean` | #P, PP, ParityP; Valiant/Toda cert axioms |
-| `DescriptiveComplexity.lean` | ∃SO sentences, `StructLangInNP`, Fagin/Immerman-Vardi cert axioms |
-| `FaginFragment.lean` | Genuine 3-COLOR Fagin witness — 0 axioms 0 sorry |
-| `ImmermanVardi.lean` | Knaster–Tarski least fixed points |
-| `EFGames.lean` | EF-game scaffold (unregistered, flagged in-file) |
-| `PvsNPCertificate.lean` | Audit re-exports + `PNP_CLAY_CERTIFICATE_FORMAL` |
-| `PvsNPCollection.lean` | Single-import collection + tower metadata |
+- `pnp_clay_combinator` — **the conditional core.** If SAT is NP-complete (Gate 1) and SAT is not in P (Gate 2), then P ≠ NP. Proved outright from those hypotheses, at [propext]. Gate 2 is the Clay problem itself and is *not* discharged anywhere in this tree.
+- `PeqNP_implies_SAT_in_P` — the companion: if P = NP then SAT ∈ P. At [propext].
+- `shannon_counting_argument` — a genuine counting bound (in `CircuitComplexity.lean`).
+- `LFP_minimal` — Knaster–Tarski minimality (in `ImmermanVardi.lean`).
+- `Cert_PH_UpwardClosed` and `PHDelta_self_complement_succ` — structural facts about this tree's own hierarchy definitions, cited as exactly that.
 
-## Results
+## The barriers, stated plainly
 
-- **Proved (0 sorry, 0 axiom):** `P_subset_NP`, `PneNP_iff`, `Cert_PNP_NP_union/inter`, `Cert_PNP_poly_le_exp`, `shannon_counting_argument`, `fagin_witness_iff_colorable`, `LFP_is_fixed_point`, `karp_lipton_main`, `PHDelta_self_complement_succ`, EF-game equivalence basics.
-- **Conditional (cert axioms, classical trio + documented certs):** `PNP_CLAY_CERTIFICATE : PneNP` via `pnp_clay_combinator ⟨Cert_PNP_SAT_NP, Cert_PNP_SAT_NPhard⟩ Cert_PNP_Separation` — `Cert_PNP_Separation : ¬InP SATLanguage` **is the Clay conjecture itself**, stated as an axiom, labeled as such.
-- **Open (4 marked sorries in `ConductorHash.lean`):** `conductorHash_prefix_respecting`, `hash_extendability_by_construction`, `cliqueExtract_correct_with_conductorHash`, `conditional_collapse_becomes_unconditional` — each carries an in-file note on the intended closure lemma.
+The three famous obstacles to proving P ≠ NP — relativization (Baker–Gill–Solovay 1975), natural proofs (Razborov–Rudich 1994), algebrization (Aaronson–Wigderson 2009) — are **not** formalized in this tree as literature results. What is actually here:
 
-## Methodology
+- One barrier theorem whose statement collapses to `True` — true, and contentless.
+- One barrier conclusion proved from the two relativization axioms — and those axioms are quarantined, so the conclusion is quarantined with them (`Quarantine/Barriers.lean`).
+- The algebrization certificate — quarantined.
 
-- Definitions-first: every class is an existential over deciders/verifiers, nothing is named into existence.
-- Cert axioms (`Cert_PNP_*`) are labeled empirical-math dependencies: literature theorems imported as data, each with a citation comment. The one conjecture-shaped axiom, `Cert_PNP_Separation`, is the open problem — deliberately visible, not hidden.
-- No `native_decide` in this tower — everything is combinatorial over finite strings or existsentially structured.
+Those works are *cited* in the filing as literature. They are not claimed as formalized here.
 
-## Empirical Math Dependency
+## What is quarantined from this area
 
-- Cook–Levin (1971) — `Cert_PNP_CookLevin`
-- BGS relativization (Baker–Gill–Solovay 1975) — `Cert_PNP_Oracle_PeqNP/PneqNP`
-- RR natural proofs (Razborov–Rudich 1994) — `Cert_PNP_NaturalProofs`
-- AW algebrization (Aaronson–Wigderson 2009) — `Cert_PNP_Algebrization`
-- Karp–Lipton (1980), Hartmanis–Stearns, Valiant (1979), Toda (1991), Fagin (1974), Immerman–Vardi (1982)
-- Axioms: classical trio `[propext, Classical.choice, Quot.sound]` plus the `Cert_PNP_*` cert axioms above
-
-## Dependencies
-
-`Towers/Common/Conductor.lean` (p5, h_class data), Mathlib v4.15.0. Companion study side: [eutheos-property](https://github.com/DavidFox998/eutheos-property) — the concrete barrier-bypassing witness 1419 (exact 9 gates via `native_decide`, density 1/211, residue 153, 35 brothers), template for the ConductorHash bypass.
+The certificate theorem that once discharged the Gates from axioms (`PNP_CLAY_CERTIFICATE`), the separation axiom that *was* the conjecture wearing a certificate's clothes (`Cert_PNP_Separation` — refutable as stated, since the model proves the opposite), the Cook–Levin axiom, the hierarchy axioms, the descriptive-complexity certificates, and their dependents — 35 items in all from this area's files, kept word for word in `Quarantine/`, out of the build and out of the filing. One placeholder definition from the repair era (`IsDefinableExSO`) was removed outright, with its one dependent; their texts are preserved in the audit record.
