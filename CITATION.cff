@@ -1,5 +1,7 @@
 cff-version: 1.2.0
 title: "P versus NP — A Conditional Core, a Model Finding, an Open Study"
+version: "p1-exposition-2026-12-01-v2"
+doi: "10.5281/zenodo.24734681"
 message: "If you use this software, please cite it as below."
 type: software
 authors:

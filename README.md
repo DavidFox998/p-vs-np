@@ -1,6 +1,6 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22049027.svg)](https://doi.org/10.5281/zenodo.22049027)
 
-**Version:** tag `p1-exposition-2026-12-01` · DOI [10.5281/zenodo.24734350](https://doi.org/10.5281/zenodo.24734350) · commit `77a1eb3e` · supersedes [10.5281/zenodo.24733913](https://doi.org/10.5281/zenodo.24733913)
+**Version:** tag `p1-exposition-2026-12-01-v2` · DOI [10.5281/zenodo.24734681](https://doi.org/10.5281/zenodo.24734681) · Supersedes DOI 24734350 and DOI 24733913
 
 # P versus NP — a conditional core, a model finding, an open study
 
@@ -48,7 +48,7 @@ This is an Exposition filing for JSP-000002, MathDB pilot #315853. It establishe
 
 Version
 
-Fixed version: p-vs-np, commit 77a1eb3e9ea3629a3356f73d0fc71308cfb6f042, tag p1-exposition-2026-12-01, DOI 10.5281/zenodo.24734350, replacing 10.5281/zenodo.24733913, the superseded version.
+Fixed version: p-vs-np, tag p1-exposition-2026-12-01-v2, DOI 10.5281/zenodo.24734681. Supersedes DOI 24734350 and DOI 24733913.
 
 Presentation: P1 HTML in this repo — [P1.html](P1.html).
 
