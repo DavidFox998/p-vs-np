@@ -56,6 +56,10 @@ Author: Fox, David — ORCID 0009-0008-1290-6105.
 
 If you are a layperson, start with this About and §I of the presentation. If you are an engineer or programmer, check the theorem table and the Lean prints. If you are a doctor or researcher in another field, the structure is the same: what is proved, what is a finding about the model, what is an open study, what is still open. Nothing is asked to be taken on trust — every claim points to its file, theorem, and axiom footprint.
 
+## Path B — the separation programme record
+
+Alongside the exposition above, this repo now holds the complete paper record of the Path B separation programme (2026-12-04): four papers (Williams-style circuit bounds, meta-complexity, proof complexity, geometric complexity), four scouts, and a consequence map — each route tested against a single target, each closing with a named verdict. **No separation was proved.** The programme's standing results are that EutheosLanguage is in AC0 (retired as a separator), that EutheosDesc remains in NP and unproved outside P, and two banked consequences: Extended Frege has superpolynomial lower bounds on some (unnamed) tautology family if P ≠ NP (Cook–Reckhow), and P ≠ NP does not imply one-way functions. The record, including its reopen condition and a note on the BDP Phase Reversal repair now in verification, is in [papers/](papers/README.md). The Path B Lean units (repaired model, SAT in NP, the Eutheos language in NP, the stated separation goal — not proved) are in `Towers/PvsNP/` at `8a3ab68`.
+
 ## 0. The three parts — machine → output → route
 
 1. **[p-vs-np](https://github.com/DavidFox998/p-vs-np) — this repo (the machine).** The framework: the complexity-class definitions, the conditional core above, the structural record, and the model finding. The presentation is [P1.html](P1.html).

@@ -1,0 +1,53 @@
+# Path B — the separation programme record
+
+**What this is.** A complete, dated record of an attempt to separate P from NP, run paper-first under a single rule: every route is written down before it is believed, every route closes with a verdict, and a miss is recorded at the exact step where it occurs. **No separation was proved.** What the programme produced instead is a map: four full papers, four scouts, and one consequence map, in which each standard route to a separation is tested against one target and its failure step is named. Negative results with named failure steps are a recognised genre in this field — the barrier literature (relativization, natural proofs, algebrization) is built from them — and this record is offered in that spirit.
+
+**Standing results of the programme**
+
+- **EutheosLanguage ∈ AC0, hence ∈ P** — proved on paper in Paper 1; the language is retired as a separator.
+- **EutheosDesc ∈ NP, unproved outside P** — the surviving target: { (x, 1^s) : K_arith(x) ≤ s }, membership in NP by a B3-style arithmetic-description verifier. Well-posed, still open.
+- **Two banked consequences** (Consequence Map): if P ≠ NP, then every propositional proof system, Extended Frege included, has superpolynomial lower bounds on *some* tautology family (Cook–Reckhow; existence only, the family unnamed); and **P ≠ NP does not imply one-way functions** — OWFs require average-case hardness of distributional NP (Impagliazzo–Levin), a strictly stronger assumption.
+- **A measured property of the terrain:** in every route examined, in both directions, structure and cost vary independently. Every proved bridge in the field is cost⇒cost (Williams), crypto-priced (Krajíček–Pudlák — which buys ¬feasible-interpolation, never a lower bound), or wrong-shore (Karchmer–Wigderson, PCP).
+
+**The documents, in programme order**
+
+| Document | Route | Verdict |
+|---|---|---|
+| [PAPER-1-B-WILLIAMS.md](PAPER-1-B-WILLIAMS.md) | Williams-style circuit lower bounds | MISS at B.3.4 (landing) and B.4.3 (algebrization); proves EutheosLanguage ∈ AC0 |
+| [PAPER-2-A-META-COMPLEXITY.md](PAPER-2-A-META-COMPLEXITY.md) | Meta-complexity (Kt / MCSP) | MISS at A.3 and A.4; replaces the target with EutheosDesc |
+| [PAPER-3-D-PROOF-COMPLEXITY.md](PAPER-3-D-PROOF-COMPLEXITY.md) | Proof complexity (Extended Frege) | MISS at D.3 Step 2 — no EF lower bound is known for any family; interpolation route blocked by Krajíček–Pudlák |
+| [PAPER-4-C-GCT.md](PAPER-4-C-GCT.md) | Geometric Complexity Theory | MISS at C.1 — the target has no symmetry group for GCT to grip |
+| [SCOUT-CDE.md](SCOUT-CDE.md) | Scout: new symmetric target / crypto programme / other methods | No bullet — all tracks MISS |
+| [SCALING-SCOUT.md](SCALING-SCOUT.md) | Scout: the scaling ratio r = s / log₂(x) | No bullet — the four walls are method-shaped, not instance-shaped; they stand at every r |
+| [MATRIX-SCOUT.md](MATRIX-SCOUT.md) | Scout: methods × targets (M6×T1, M3×T3) | No bullet — M6×T1 passes every target gate and misses on the missing bridge from structure to cost |
+| [BRIDGE-HUNT.md](BRIDGE-HUNT.md) | Hunt: structure ⇒ cost bridges (B1–B7) | No bullet — includes a post-hunt erratum sharpening B3 |
+| [CONSEQUENCE-MAP.md](CONSEQUENCE-MAP.md) | Map: cost ⇒ structure consequences (C1–C5) | Map complete — two consequences banked (above) |
+| [ORDER.md](ORDER.md) | The programme log: locked order, verdicts, storage record | — |
+| [POLICY.md](POLICY.md) | The programme's policy language and reopen condition | — |
+
+**Reopen condition.** The programme stays closed unless one of two things appears: a new *method* (not a new scale, target variant, or recombination of the above), or a *bridge* — a theorem-form link from a cost-free structural fact to an unconditional cost fact. A bridge of exactly that shape, for an NP language, would itself be a separation; the hunts above establish that none currently in the field has that shape.
+
+**Repairs and future directions**
+
+- **BDP Phase Reversal repair (in progress).** The Bounded Dual Pair module of the Opera Numerorum ensemble (`BDP_PhaseReversal.lean`, June 13 version) carries an audit footer claiming a classical-trio axiom footprint for the whole module. Inspection on 2026-12-04 found the footer's claim stronger than its proofs: three `native_decide` calls — one in `anomaly_291`, two inside `Cert_m_boundary` — put `Lean.ofReduceBool` in the footprint of those two certificates, which the Axiom-Zero gate (no axiom beyond propext / Classical.choice / Quot.sound; no `native_decide`) names as a failure. The module's header is accurate — it lists as closed exactly the three Machin-proved certificates (`Cert_lemma2`, `Cert_llm_trunc`, `Cert_phase_reversal`) and omits the two affected ones. A repair replacing the three calls with kernel-clean proofs was ordered the same day, handed-over copy first, repo copies untouched until the repaired copy passes a full `#print axioms` census. Status at this writing: **repair in verification** — the file does not compile against this repo's Mathlib v4.12.0 pin (80 errors, API drift), so the repair is being verified against the Mathlib the file was written for. The defect, the repair, and its outcome will be recorded here when the census lands; until then the module is cited as a record, not as a trio-only proof.
+- **Future directions.** (i) The reopen condition above governs any new separation attempt. (ii) The field-level problem this record points at is a *named-family* Extended Frege lower bound: the consequence map banks only the Cook–Reckhow existence statement, and no named family — ours or anyone's — currently has one. (iii) The consequence direction (assume hardness, derive structure) is where live theorems exist and remains open for development on its own merits. (iv) The B4 separation goal stands stated in Lean (`Towers/PvsNP/Separation_B4.lean`), unproved, as the programme's standing target statement.
+
+**Relation to the rest of this repo.** Path A (the exposition filed as JSP-000002) is untouched by this record. The Path B Lean units — the repaired model (B1), SAT in NP (B2), the Eutheos language in NP (B3), and the stated separation goal with barrier check (B4, separation **not** proved) — are in `Towers/PvsNP/` on main at `8a3ab68`. These papers are the paper record that programme produced; no Lean file exists for any separation claim, because no paper passed its gates.
+
+**Provenance.** Each document was timestamped and hash-locked on completion, 2026-12-04 (America/Los_Angeles). SHA-256 of the files as published here:
+
+```
+02a2f2aa593eb7414ab0a1acf561af08ef0f1f20a613103d5bcbddbbc105ddf1  BRIDGE-HUNT.md
+131988f07242b49ac794f944ff85d1ce006f6905664f09a6823b5358d1123ca4  CONSEQUENCE-MAP.md
+e5c18080748624b0ab74a1cb6d81d71f78fac6f5fd46588e0018469c933973e3  MATRIX-SCOUT.md
+999b362f2dea2a25daabec52738e5705f56382279837a7ab66581adaffa6fdac  ORDER.md
+188838ed25fe4283328c22c2bb38b0944d9f2be10b807566d877e2be4cbaaa40  PAPER-1-B-WILLIAMS.md
+3b66900d2bee9a32b0f17f61727bb953c4a5ee80157680a19fc9dfe1996cf7c8  PAPER-2-A-META-COMPLEXITY.md
+ca7adcfa8d9edf23d6c37207e9144951096c2f4d81177473fa72c8f0a00254fb  PAPER-3-D-PROOF-COMPLEXITY.md
+b28593d4bf9e29cc2e63cdcbfde33872abdee9d37ddda0d54cffece5c118fda5  PAPER-4-C-GCT.md
+d6ea12ad483fa50cecc13ddc40c7c8dca62fcd23493a8d50b72c90ea0d7cf97a  POLICY.md
+f59aec6fe0664af5cf4c1b1dd6e2dd2e22272666d228ccd1f87dd46cef295ae1  SCALING-SCOUT.md
+42cf6351170fde04965c7e76df7ae2e3bdb1e7aed962dfb3fcef18f2d2bf380c  SCOUT-CDE.md
+```
+
+Author: Fox, David — ORCID 0009-0008-1290-6105.
