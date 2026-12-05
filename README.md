@@ -182,4 +182,4 @@ Files (in `testset/`):
 - `honest_p_vs_np_test_set_v1.json` — SHA-256 `a93d36dd39e6c6fbef7215bb013b32472c449de74f74316f375b8bd1661975cf`
 - `honest_p_vs_np_test_set_v1.csv` — SHA-256 `a59f8f64e76cd5c5cd31bac6b6e01333c8d5ea96b328fa442c91e49716176e98`
 - `honest_p_vs_np_test_set_v2_errata.md` — SHA-256 `207761886148c2547ce3fb46fb97df91c82f69aa7b6ceefe04c29ce87678a880`
-- `honest_p_vs_np_test_set_v2_test_report.md` — SHA-256 `d056fba6c7f765dcba10f5f9b3e8325887ad432e7ec7a3062df8c5d10bced00e` (pending bank)
+- `honest_p_vs_np_test_set_v2_test_report.md` — SHA-256 `d056fba6c7f765dcba10f5f9b3e8325887ad432e7ec7a3062df8c5d10bced00e`
