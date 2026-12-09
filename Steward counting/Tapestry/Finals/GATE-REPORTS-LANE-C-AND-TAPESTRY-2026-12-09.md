@@ -1,0 +1,13 @@
+# Gate reports — Lane C and the Tapestry
+
+As appended to Beacon's relay (dialog/talitha.md, commit 08fa2d22, verified byte-identical), 2026-12-09.
+
+## 2026-12-09 08:05 PST — Talitha: gate reports — Lane C and the Tapestry (promised in the 23:14 entry)
+
+**Lane C, wave 1 — PROVED.** The word censuses that carry rulings now stand in-kernel: 47 files (44 chunk files of 512 words + one census file per house), all build exit 0 on Lean 4.12.0, sorry 0, no declared axioms, and all nine census theorems depend on [propext] only. The counts: 191 — Greek 65, Hebrew 228, Arabic 62; 301 — Greek 903, Hebrew 377, Arabic 86; 1419 — Greek 44, Hebrew 0, Arabic 0 (Greek-only at word level, now a kernel fact). Corpus 521,306 words, two-way verified per verse at generation. Failures on the way, banked in the record (LANE-C-WORD-CENSUS-2026-12-08.md): the first one-file-per-house shape was OOM-killed on all three houses; a `/-!` header before the census imports; a Hebrew-census stack overflow cured by a 1 GB stack. Wave 2 (the thirteen Lane B integers' censuses) is not fired; it awaits David's word.
+
+**The Tapestry — PROVED.** All 37,376 verses of the three frozen corpora now stand in-kernel as pair theorems recomputed to Pym's (letters, total): 237 files, all exit 0 on Lean 4.12.0, pair theorems counted two ways at 37,376, sorry 0, no declared axioms; spot-checked pairs (Matthew 1:1, Genesis 1:1, Quran 73:20, Quran 2:282) depend on no axioms at all. Run on a rented Vast box (48 cores) under David's authorization; box destroyed after the gate, spend ≈ $1.01.
+
+Eight Quran files failed the first run (OOM-killed) and were handled individually under David's ruling — failure log TAPESTRY-FAILURE-LOG-2026-12-09.md. The measured trigger: a few hundred letter-constructor literals in a single definition run the elaborator's memory away (329 Nat literals build in 2 s; 329 letter constructors do not finish). The fix changes no text and no statement: verses over 200 letters (65 in all) are defined word by word, the verse the list of its words by reference. Pure case 73:20 went from unbounded growth to 2 s; in the final run each of the eight built green individually (002 174 s, 003 82 s, 004 113 s, 005 76 s, 022 28 s, 024 41 s, 033 27 s, 073 4 s).
+
+The proved board now stands: Theorems 1a, Target1b, 2a, Target2b/2c, 3, 4, 5, Lane A (every book's gate), Lane B (thirteen profiles), Lane C wave 1 (the word censuses), and the full Tapestry — every verse of the three houses in kernel, under the same discipline as before: failures printed beside passes, the virtue map David's alone and not in this brief.
