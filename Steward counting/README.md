@@ -50,3 +50,9 @@ moving. The two things above DOI **separately**, or not at all:
 - `Corpus/` — the frozen value tables and editions.
 - `Lanes/` — Lane A (Gate of Every Book), Lane B (Profile Series),
   Lane C (Word Census): gate reports, here only.
+
+## License
+
+Dual-licensed, as in the canonical repo: code under the
+Apache License 2.0, data and documents under CC BY 4.0 —
+see the LICENSE files in this folder.
