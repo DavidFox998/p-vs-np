@@ -457,3 +457,371 @@ ZMod-derivative argument needs only `ZMod.natCast_self`).
   `(n+1)^d` touches constants only.
 - NEXT (awaiting their own word): S-1, per the plan.
 - Stage 3 GAP: held behind Stage 2.
+
+## File S-1 — LindemannSymData.lean — LANDED (2026-12-09)
+
+Fired by David's live word 2026-12-09 10:13 PST
+("Fire S-1 — LindemannSymData.lean", full spec in the
+order). Path: box `~/brick1-v412/mathlib4/
+LindemannSymData.lean`, local copy
+`~/workspace/pnp-audit/lindemann-lane/
+LindemannSymData.lean`, byte-identical.
+**SHA-256
+`ba1d326315921dff44696030abe41059d1af1b5431ce6ef80f950bfdbe1de6a9`**
+(10,860 bytes). Build green v4.12.0 (olean refreshed),
+exit 0, no warnings; census 0; no native_decide;
+**14/14 theorems trio-only** (#print axioms run
+2026-12-09 on every theorem; audit scratch
+`auditS1.lean` on the box). Imports Mathlib +
+LindemannInteger + LindemannBoundC. Namespace
+`Lindemann`. DATA ONLY — no psi, no integer package,
+no assembly, as ordered.
+
+Contents:
+- Roots reused from 2C-1: `linRoots α` (roots of
+  `linM α` over ℂ as a finset), `mem_linRoots`,
+  `self_mem_linRoots` (α is a root, via 2C-1's
+  `mem_roots_linM`), `linRoots_card` (card = `linD α`;
+  nodup via `PerfectField.separable_of_irreducible`
+  on the minpoly, transferred through the
+  `C b • minpoly` form), `linM_map_natDegree`
+  (natDegree of `M` mapped to ℂ is `linD`).
+- Tuples: `linTuple α β := linRoots α → Fin (linD β + 1)`;
+  `linGamma α β κ = ∑ z, (κ z) • z`;
+  `linDeltaTuple α β κ = ∏ z, (linM β).coeff (κ z)`.
+- Relation factor: `linRelFactor β z = (linM β)_ℂ.eval
+  (exp z)` — NOTE it depends only on `β` (an early draft
+  carried a dummy `α` argument; the linter caught it and
+  the argument was dropped). `linRelFactor_eq_sum`
+  (expansion over `k = 0..n`),
+  `linRelFactor_alpha_eq_zero` (the factor at `z = α`
+  is `B(e^α) = B(β) = 0`, via 2C-1's
+  `linM_aeval_eq_zero`).
+- **Expansion identity** `prod_relFactor_eq_sum`:
+  `∏ z : linRoots α, linRelFactor β z
+  = ∑ κ, (δtuple κ : ℂ) * exp (γ(κ))`, via
+  `Fintype.prod_sum`; `prod_relFactor_eq_zero`: the
+  product is `0`, the `α`-factor vanishing named.
+- Collapsed weight and support: `linDelta α β γ`
+  (preimage sum over the fiber `γ(κ) = γ`),
+  `linSupport α β` (image of `γ` filtered by
+  `δ ≠ 0`), `mem_linSupport`,
+  **`linDelta_ne_zero_of_mem_support`** — nonzero
+  weight by construction, as ordered.
+- **`expEval_eq_zero`** (the symmetrized vanishing):
+  `∑ γ ∈ linSupport α β, (δ γ : ℂ) * exp γ = 0`, via
+  `sum_support_eq_sum_tuples` (fiber decomposition,
+  `Finset.sum_fiberwise_of_maps_to`) and the expansion
+  identity.
+- Integrality: `linL_mul_gamma_isIntegral`
+  (`ℓ • γ(κ)` integral, from 2C-3's
+  `linL_mul_isIntegral_of_mem_roots` + `IsIntegral.sum`
+  / `.nsmul`); `linL_mul_isIntegral_of_mem_support`.
+
+Deferred by design (noted, not silent): invariance of
+`S` under embeddings of the normal closure — in the
+plan's S-1 sketch but NOT in David's must-show list for
+this fire; it belongs to the R1 gate before S-3 design
+and is held there.
+
+Pin facts earned in S-1:
+- `linRelFactor`'s dummy-argument lesson: a def
+  argument unused in the body triggers the unused
+  variable linter in every theorem mentioning it —
+  drop dummy arguments at the def.
+- `eval_eq_sum_range` at the pin produces `*` terms
+  directly (no `•`): after `coeff_map` + `eq_intCast`
+  the summand is closed; adding `smul_eq_mul` to the
+  rewrite chain FAILS (pattern absent).
+- In `hfiber`-style steps, the collapsed weight's cast
+  blocks `Finset.sum_mul`: rewrite `Int.cast_sum`
+  first, then `Finset.sum_mul`.
+- `Finset.prod_eq_zero` over a subtype Fintype: give
+  `s` and `i` explicitly and apply — the bare term-mode
+  application timed out on defeq (cascade from earlier
+  errors in the same build; the apply form is safe).
+- `mem_roots`-to-finset transport: `mem_linRoots` is
+  `linRoots ↔ roots`; the root side is `.1` applied to
+  a subtype's `.2` property (direction matters).
+- First-build timeouts at the two declarations after
+  a failed rewrite were cascade, not independent
+  failures — fix upstream errors first.
+
+## Standing after S-1
+
+- Symmetrized route: S-1 LANDED. NEXT (awaiting their
+  own word): S-2 `LindemannSymPsi.lean` per the
+  re-scope plan. S-3 gated on R1 verification (before
+  S-3 design). S-4 after S-3.
+- Stage 3 GAP: held behind Stage 2.
+
+## File S-2 — LindemannSymPsi.lean — LANDED (2026-12-09)
+
+Fired by David's live word 2026-12-09 10:24 PST
+("You have the word" — answering the S-1 landing
+report's "S-2 psi over S — awaiting word"). Path: box
+`~/brick1-v412/mathlib4/LindemannSymPsi.lean`, local
+copy `~/workspace/pnp-audit/lindemann-lane/
+LindemannSymPsi.lean`, byte-identical.
+**SHA-256
+`d3f09492a2867cbbaad8d44c8ddc2f9ef8d62bc2f02932ec0797b99f08eeffd7`**
+(8,264 bytes). Build green v4.12.0 (olean refreshed),
+exit 0, no warnings; census 0; no native_decide;
+**10/10 theorems trio-only** (#print axioms run
+2026-12-09 on every theorem; audit scratch
+`auditS2.lean` on the box). Imports Mathlib +
+LindemannSymData. Namespace `Lindemann`. No integer
+package, no assembly, as scoped.
+
+Contents:
+- `linAux α β p γ₀ : ℂ[X] :=
+  (X - C γ₀)^(p-1) * ∏ γ ∈ (linSupport α β).erase γ₀,
+  (X - C γ)^p` — multiplicity `p-1` at the distinguished
+  exponent, `p` at every other support point.
+  `linAuxF := linFC (linAux …)` (2C-4's derivative sum).
+- `linAux_ne_zero`; `linAux_natDegree_le`:
+  `deg ≤ (p - 1) + |S| * p`.
+- Helper `iterate_derivative_X_sub_C_pow`:
+  `((X - a)^n)^{(j)} = C (descFactorial n j) * (X - a)^(n-j)`
+  for `j ≤ n` (induction; `Nat.descFactorial_succ`).
+- Divisibility + multiplicity:
+  `X_sub_C_pow_dvd_linAux_self`, `X_sub_C_pow_dvd_linAux_of_ne`,
+  `linAux_le_rootMultiplicity_self` (`≥ p - 1`),
+  `linAux_le_rootMultiplicity_of_ne` (`≥ p`), via
+  `le_rootMultiplicity_iff`.
+- Vanishing: `linAux_derivative_eval_eq_zero_self`
+  (`j < p - 1` at `γ₀`),
+  `linAux_derivative_eval_eq_zero_of_ne` (`j < p` at
+  `γ ∈ S`, `γ ≠ γ₀`), via
+  `isRoot_iterate_derivative_of_lt_rootMultiplicity`.
+- **Residue value** `linAux_iterate_derivative_eval_self`:
+  `(f^{(p-1)})(γ₀) = ((p-1)! : ℂ) * ∏ γ ∈ S.erase γ₀,
+  (γ₀ - γ)^p` — Leibniz (`Polynomial.iterate_derivative_mul`,
+  range form over `range (p-1).succ`); only the `k = 0`
+  term survives, the rest killed by the helper's
+  `(γ₀ - γ₀)^(positive) = 0`.
+
+Pin facts earned in S-2:
+- `natDegree_mul_le` and `natDegree_pow_le` at the pin
+  take NO explicit arguments (implicit `{p q}`, `{p n}`);
+  `natDegree_prod_le` takes `(s) (f)` explicitly.
+  `Finset.card_erase_le` is likewise argument-free.
+- `Polynomial.derivative_C_mul` does NOT exist at the
+  pin — route through `derivative_mul` + `derivative_C`.
+- `Polynomial.eval_finset_sum (s) (g) (x)` is the
+  finset-sum eval lemma; plain `eval_sum` is the
+  `Polynomial.sum` (support) version and does not match
+  a `Finset.sum` goal.
+- Eval of an ℕ-smul on a polynomial:
+  `(n • q).eval x = (n : ℂ) * q.eval x` by
+  `← Nat.cast_smul_eq_nsmul ℂ`, `Polynomial.eval_smul`,
+  `smul_eq_mul` (probed clean before use). There is no
+  `Polynomial.eval_nsmul` at the pin.
+- `iterate_derivative_mul` sums over
+  `range (p - 1).succ`; bridge to `range p` with
+  `(p - 1).succ = p` (`by omega`) under `1 ≤ p`.
+- `Finset.sum_le_sum` in a `.trans` chain cannot infer
+  the middle function — state the intermediate sum
+  bound as an annotated `have` first.
+- The unused-variable linter flags a `∑ γ ∈ s, (const)`
+  binder in a *statement* (the constant summand's
+  binder) — name it `_γ`.
+
+## Standing after S-2
+
+- Symmetrized route: S-1, S-2 LANDED. NEXT: the R1
+  verification (Mathlib Galois fixed-field support at
+  the pin, minpoly fallback) — it gates S-3's design;
+  a double failure is a STOP reported before any S-3
+  code (David's order, 2026-12-09). S-3 itself NOT
+  fired. S-4 after S-3.
+- Stage 3 GAP: held behind Stage 2.
+
+## R1 VERIFICATION — PASS via Route A (2026-12-09)
+
+Fired by David's live word in main chat 2026-12-09
+16:05 PST (the full close-plan §3 sequence fired end
+to end; urgency does not waive the gates). Verified
+on the box at the pin in scratch `probe38.lean`
+(build clean, no errors): every declaration below
+depends only on [propext, Classical.choice,
+Quot.sound]. The minpoly fallback (Route B) was NOT
+needed — no double failure, the STOP does not
+trigger, S-3 design is unblocked.
+
+Route A as verified, for `α : ℂ` algebraic over ℚ:
+- `linK α : IntermediateField ℚ ℂ :=
+  adjoin ℚ ((minpoly ℚ α).rootSet ℂ)` — the splitting
+  field of the minimal polynomial, inside ℂ.
+- `linK_finiteDimensional`: finite-dimensional over ℚ
+  (`IntermediateField.finiteDimensional_adjoin`;
+  rootSet elements are integral via `mem_rootSet`).
+- `linK_normal`: `Normal ℚ (linK α)` via
+  `adjoin_rootSet_isSplittingField` +
+  `Normal.of_isSplittingField`.
+- `linK_isGalois`: `IsGalois ℚ (linK α)` —
+  separability from `Algebra.IsIntegral.of_finite` +
+  the char-0 instance `Algebra.IsSeparable.of_integral`.
+- `fixingSubgroup_bot`:
+  `fixingSubgroup (⊥ : IntermediateField ℚ K) = ⊤` for
+  any ℚ-field K (automorphisms fix the base field,
+  `AlgEquiv.commutes` + `IntermediateField.mem_bot`).
+- **`exists_rat_of_forall_embed_fixed`** (the
+  load-bearing lemma): `x ∈ linK α` fixed by every
+  `τ : (linK α) →ₐ[ℚ] ℂ` ⇒ `∃ q : ℚ, (q : ℂ) = x`.
+  Proof: an automorphism is an embedding (val ∘ σ),
+  so x is fixed by all automorphisms, i.e.
+  `x ∈ fixedField ⊤`; `fixedField ⊤ =
+  fixedField (fixingSubgroup ⊥) = ⊥` by
+  `IsGalois.fixedField_fixingSubgroup`; `⊥` membership
+  is the ℚ-range (`mem_bot`).
+- Bonus, also verified trio-only: `linK_map_le`
+  (every embedding maps `linK α` into itself, by
+  `adjoin_induction` — S-3's conjugation uses it) and
+  `self_mem_linK` (`α ∈ linK α`).
+
+Pin facts earned in R1:
+- TC synthesis through the `linK` definition is
+  expensive: the file needs
+  `set_option synthInstance.maxHeartbeats 400000`.
+- Dot notation `(linK α).val` fails to elaborate
+  (stuck `Algebra ?m ?m`) — write
+  `IntermediateField.val (linK α)` in full.
+- `Polynomial.aeval_algHom_apply (f) (x) (p)` —
+  argument order is f, x, p; pass the element with an
+  explicit type ascription `(⟨z, hz⟩ : linK α)` or the
+  elaborator leaves the domain a metavariable.
+- `IsGalois.fixedField_fixingSubgroup` takes the
+  intermediate field as a named/explicit `K` argument:
+  `(K := (⊥ : IntermediateField ℚ (linK α)))`.
+- fixedField membership `intro g` gives
+  `g : ↥(⊤ : Subgroup _)` and `g • y = g.1 y` by rfl.
+- `IntermediateField.coe_algebraMap_apply (S) (x)`:
+  the intermediate field is the first explicit
+  argument.
+
+## Standing after R1
+
+- R1 PASS (Route A). S-3 design unblocked; S-3 fired
+  by the same 16:05 PST word (full §3 sequence).
+  Disj proof phase fired in parallel (its own lane).
+- Stage 3 GAP: held behind Stage 2.
+
+## S-3 — LindemannSymInteger.lean — LANDED (2026-12-09)
+
+- File: box `~/brick1-v412/mathlib4/LindemannSymInteger.lean`,
+  local copy `~/workspace/pnp-audit/lindemann-lane/LindemannSymInteger.lean`,
+  byte-identical.
+- **SHA-256 `ce013244f55e6bea0c940a2cb861e6c9892086c52cabffa548293550509fc4b5`**
+  (77,401 bytes).
+- Build: green at v4.12.0, exit 0, no warnings.
+- Sorry census: 0 (grep `sorry` and `native_decide` both 0;
+  audit output has 0 `sorryAx`).
+- Axioms: **96/96 declarations trio-only** — every one
+  depends on exactly `[propext, Classical.choice,
+  Quot.sound]` (audit scratch `auditS3.lean` on the box,
+  96 lines, NONTRIO count 0).
+- Contents by section: §K (R1 field `linK α`, normal
+  closure of the minpoly root set; `exists_rat_of_forall_embed_fixed`),
+  §data (scaled aux polynomial `linAuxL`, degree and
+  derivative facts), §integrality (coefficient condition
+  E1, derivative-value integrality E2′, `linAuxVal`
+  integral and in `K`), §congruence (`linAuxVal_congr`:
+  Ã(γ₀) = −δ(γ₀)·B(γ₀) + p·w), §conjugation
+  (`linRootsEquiv`, `linDelta_map`, `tau_mem_support`,
+  `linAuxValK` with `val_linAuxValK` and
+  `tau_linAuxValK`), §norm (`linNormVal` integral, in K,
+  fixed by every embedding, hence an integer;
+  `linDisc` D₁ integral, in K, fixed, a nonzero integer;
+  `prod_congr_prime`; final `linNormVal_congr`:
+  N = (−1)^|S| · (∏ δ) · L^{(p−1)|S|} · D₁^p + p·W
+  as complex values, with W integral).
+- Next in the fired §3 sequence: S-4 rebuilt assembly
+  (`Lindemann.lean`) after the R2 paper check, then the
+  Stage 2 record (2D). Stage 3 GAP held behind Stage 2.
+
+## Disj lane (parallel, fired by the same 16:05 word) — COMPLETE
+
+- `DisjProof.lean` SHA-256
+  `de2d34a09668004783cf80986666ea699abc88b0ce9860cf66a751e214798ea4`;
+  `DisjDefs.lean` untouched at `f646cfeb…`.
+- Verified independently by this seat (2026-12-09):
+  rebuild from clean oleans exit 0; census 0; 22/22
+  declarations trio-only or propext-only (audit scratch
+  `auditDisj.lean`).
+- `Disj.headline` / `Disj.theoremStatement`:
+  D(DISJ_n) = n + 1 for n ≥ 1. **A restricted-model
+  separation — not P vs NP.**
+- Statement-form note stands as recorded in
+  `~/workspace/pnp-audit/disj-lane/PROOF-PROGRESS.md`:
+  `FoolingLeafBound` / `LowerBound` proved under the
+  signed `1 ≤ n` hypothesis (bare forms are false at
+  n = 0); signed definitions unaltered.
+
+## S-4 — LANDED (2026-12-09, fired by the 16:05 word)
+
+- File `Lindemann.lean` (rebuilt assembly over S): box
+  `~/brick1-v412/mathlib4/Lindemann.lean`, local copy
+  `~/workspace/pnp-audit/lindemann-lane/Lindemann.lean`,
+  byte-identical. **SHA-256
+  `4ef1343be327d346238c35436e3e9f4a8a19b004d1355018045d8dbcf9eb871e`**
+  (34,676 bytes).
+- Gate: build green v4.12.0, exit 0, no warnings; olean
+  built; census 0 (sorry 0, native_decide 0, admit 0);
+  axiom audit scratch `auditS4.lean`: **17/17 declarations
+  trio-only** (16 on the full trio;
+  `prime_not_dvd_of_natAbs_lt` on [propext, Quot.sound]),
+  0 sorryAx.
+- Imports Mathlib + LindemannSymInteger + LindemannExp.
+  Namespace `Lindemann`. Contents: §A coefficient bounds
+  (`linRootBound`, `coeffBoundC_linAuxL`: coeffBoundC of
+  the scaled aux polynomial ≤ (|L|·(1+M))^{D′}); §B
+  support nonempty (`linSupport_nonempty`, extremal
+  functional / minimal-index tuple argument); §C
+  smallness (`linAuxVal_eq_remainder` from
+  expEval = 0, `norm_linAuxVal_le` via 2C-4's remainder
+  bound); §D assembly (`lindemann_exp`: at a large prime
+  p the norm integer N satisfies ‖N‖ < 1, hence N = 0,
+  while the S-3 congruence puts N ≡ (−1)^s·(∏δ)·
+  L^{(p−1)s}·d^p ≢ 0 (mod p) in ZMod p — contradiction);
+  §E capstone `transcendental_pi_v4120 :
+  Transcendental ℚ Real.pi` via 2B's `stage2B`.
+- **R2 VERDICT (banked with S-4, verified on paper
+  2026-12-09 from 2C-4's exact statements): PASS.**
+  Factored-form bound: for q a product of linear factors
+  with scalar, ‖coeff k‖ ≤ |c|·2^D·W^D and coeffBoundC
+  q ≤ (D+1)·|c|·2^D·W^D; for linAuxL γ₀ this gives
+  coeffBoundC ≤ (sp+1)·(|L|·2·M)^{sp}. The plan's literal
+  "≤ C^p" shape is really C^{sp}·poly — the normalized
+  smallness (poly p)·C^p/(p−1)! → 0 is killed by 2C-4's
+  `tendsto_poly_pow_div_factorial_pred`, with the extra
+  p-factor folded via p ≤ 2^p into
+  `exists_prime_pow_div_factorial_pred_small`. No
+  assembly shortcut was needed or taken.
+
+## STAGE 2 — COMPLETE (2D record, 2026-12-09)
+
+- Stage 2 (Lindemann) is **complete**: 2A
+  LindemannTransport, 2B LindemannExp, 2C-1
+  LindemannData, 2C-2 LindemannPsi, 2C-3
+  LindemannInteger, 2C-4 LindemannBoundC, S-1
+  LindemannSymData, S-2 LindemannSymPsi, S-3
+  LindemannSymInteger, S-4 Lindemann — all landed
+  build-green at the v4.12.0 pin, census 0, every
+  declaration trio-only, all pushed to branch
+  `lane/pnp-close` with fetch-back hash verification.
+- Capstone in hand: **`transcendental_pi_v4120 :
+  Transcendental ℚ Real.pi`** (S-4, SHA above). The old
+  2C-5 assembly stays dead per the 2026-12-09 blocker
+  ruling; the symmetrized route replaced it. Full
+  Weierstrass was never needed — single-exponent
+  Lindemann only, so the NEEDS-WEIERSTRASS stop never
+  triggered.
+- With Stage 1 (Hermite, `transcendental_e_v4120`) and
+  the Disj lane (D(DISJ_n) = n + 1, a restricted-model
+  separation — not P vs NP), the close-plan §3 sequence
+  fired 2026-12-09 16:05 PST is **complete end to end**.
+- Next gate is David's: the merge question for
+  `lane/pnp-close` reaches him with this record. Stage 3
+  GAP remains held behind his word, per the standing
+  stage gates.
