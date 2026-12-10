@@ -10,6 +10,36 @@
 
 Lean 4.12.0 / Mathlib v4.12.0 · Axiom-Zero record: 0 axiom declarations · 0 real sorrys · every cited theorem at the classical trio or less
 
+## The close — Stage 1 + Stage 2 complete on main (2026-12-09)
+
+On 2026-12-09 the close landed on `main`: merge `9bdfa46` (lane tip `d2f5e0f` as second parent). What landed is a transcendence record and a restricted-model bound, built from scratch at the pin — **not a separation, and not a claim about P versus NP itself**, which remains open exactly as the exposition below states.
+
+**Stage 1 — Hermite (complete).** `transcendental_e_v4120 : Transcendental ℚ (Real.exp 1)` — e is transcendental. Files in `lindemann/`: HermitePoly, HermiteIntegral, HermiteBound, HermiteE.
+
+**Stage 2 — Lindemann (complete).** `lindemann_exp` (a nonzero algebraic α with e^α algebraic is impossible) and the capstone `transcendental_pi_v4120 : Transcendental ℚ Real.pi` — π is transcendental. Single-exponent Lindemann, by symmetrization over the conjugate-closed exponent set; full Lindemann–Weierstrass was not needed. Files in `lindemann/`: LindemannTransport, LindemannExp, LindemannData, LindemannPsi, LindemannInteger, LindemannBoundC, LindemannSymData, LindemannSymPsi, LindemannSymInteger, Lindemann.
+
+**Niven lane (complete).** `irrational_pi_v4120 : Irrational π`, proved from scratch at the pin. Files in `niven/`: NivenPoly, NivenIntegral, NivenPi.
+
+**Disj (complete, label intact).** `D(DISJ_n) = n + 1` for n ≥ 1, in `disj/` (DisjDefs, DisjProof). **This is a restricted-model separation — the deterministic communication complexity of disjointness. It is not P vs NP, and it does not bear on P vs NP.** Separation is out of this pipeline.
+
+**Gate, verified on the merged tree (2026-12-09).** All 24 Lean files of the close rebuilt end to end from main's bytes at Lean / Mathlib v4.12.0: exit 0, sorry 0, no `native_decide`, 730/730 declarations with axiom footprints at the classical trio or less, `sorryAx` nowhere. The 19 lane files build warning-free; the 5 Brick files carry 12 pre-existing linter warnings from their signed landing (2026-12-06), bytes unchanged. The repo's own CI (`lake build`, Towers library) is green on the merge commit. Steward counting mirror verified hash-identical in both repos at the close: Pym pin index `f465b38e…`, Quran 002 pair file `9f3463f7…`.
+
+Principal files (SHA-256):
+
+- `lindemann/Lindemann.lean` — `4ef1343be327d346238c35436e3e9f4a8a19b004d1355018045d8dbcf9eb871e`
+- `lindemann/LindemannSymInteger.lean` — `ce013244f55e6bea0c940a2cb861e6c9892086c52cabffa548293550509fc4b5`
+- `lindemann/HermiteE.lean` — `7808a4430c5d0c763d8ab3c0bf4b0425c9715e767b1649da20ee4768bcbd6f14`
+- `niven/NivenPi.lean` — `b6cf84329aada7b556719798960f1b047aec9710955913abd46fb936b1f313fb`
+- `disj/DisjProof.lean` — `de2d34a09668004783cf80986666ea699abc88b0ce9860cf66a751e214798ea4`
+- `disj/DisjDefs.lean` — `f646cfebb7c5b323cc722720d070a0d053092af02b3a4d26751a80cc646ef5c5`
+
+The full per-file record is in `records/STAGE1-PROGRESS.md` and `records/STAGE2-PROGRESS.md`.
+
+**Stage 3 — GAP: held.** The gap line (γ) is not fired; it waits on its own word, as before.
+
+**Carried items.** γ (the gap, Stage 3 held) · B4 (`Separation_B4` — 0 theorems; the load, carried as the load) · Band 23 locked (banked state: counted as ordinary steward work — N = 876,126, minimum 16 — after the Two-House Test closed without pass or fail).
+
+
 ## About this work
 
 This is an exposition — a clear, honest account of what we have built, what we have proved, and what is still open — on one of the biggest open questions in computer science: P versus NP.
