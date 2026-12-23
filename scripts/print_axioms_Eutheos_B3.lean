@@ -1,0 +1,54 @@
+import Towers.PvsNP.Eutheos_B3
+
+open TheoremaAureum.Towers.PvsNP.EutheosB3
+
+#print axioms esum_eq
+#print axioms isopsephia_expanded
+#print axioms factor_1419
+#print axioms sphenic_1419
+#print axioms divisor_cube_1419
+#print axioms middle_layer
+#print axioms cube_all_divide
+#print axioms sigma_1419
+#print axioms sigma_gate
+#print axioms tunnel_1419
+#print axioms brothers35_length
+#print axioms brothers35_nodup
+#print axioms brothers35_residue
+#print axioms brothers35_popcount
+#print axioms brothers35_min
+#print axioms brothers35_head
+#print axioms brothers35_mem_1419
+#print axioms verify_canonical_iff
+#print axioms verify_implies_eq
+#print axioms mem_eutheos_iff
+#print axioms mem_eutheos_iff_parse
+#print axioms only_1419_passes_among_brothers
+#print axioms codeVal_xGood
+#print axioms codeVal_xBad
+#print axioms xGood_mem
+#print axioms xBad_not_mem
+#print axioms eutheos_nontrivial
+#print axioms parse_xGood_none
+#print axioms xGood_notin_sat
+#print axioms eutheos_ne_sat
+#print axioms foldl_codeVal_bound
+#print axioms codeVal_lt_pow
+#print axioms length_ge_of_mem
+#print axioms certP_canonical
+#print axioms certQ_canonical
+#print axioms canonicalCertBits_length
+#print axioms echecker_true_implies
+#print axioms echecker_canonical_of
+#print axioms bitAt_certPrefix
+#print axioms certP_certPrefix
+#print axioms certQ_certPrefix
+#print axioms eutheosV_sweep
+#print axioms eutheosV_verdict
+#print axioms eutheosV_return
+#print axioms evStep_sweep
+#print axioms evStep_verdict
+#print axioms evStep_return
+#print axioms e_sweep_aux
+#print axioms vrun_eutheosV
+#print axioms eutheos_in_NP
