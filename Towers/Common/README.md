@@ -6,7 +6,8 @@ The number at the centre is 143 = 11 × 13, the conductor of the elliptic curve 
 
 ## What's in it
 
-- `Conductor.lean` — one file. It defines a small data structure (`ConductorData`) holding the constants, states the totient value, the genus and class-number links, and the exceptional-prime set S₄ = {2, 3, 19, 191}.
+- `Conductor.lean` — the constants file. It defines a small data structure (`ConductorData`) holding the constants, states the totient value, the genus and class-number links, and the exceptional-prime set S₄ = {2, 3, 19, 191}.
+- `Eutheos1419.lean` — a standalone derivation file (core Lean only, no Mathlib import): the isopsephia sum of εὐθέως — 5 + 400 + 9 + 5 + 800 + 200 — proved equal to 1419 by kernel `decide`, with the factorisation 1419 = 3 · 11 · 43 and the tunnel value 1419 mod 143 = 132 proved the same way. It has its own page beside it, `Eutheos1419-README.md` (marked draft there, not filed). It is not one of the library's 39 build modules; it stands in this folder because 1419 is built from this folder's constants (143 = 11 × 13 above).
 
 ## What is proved here
 

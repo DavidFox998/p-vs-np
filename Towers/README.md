@@ -2,7 +2,7 @@
 
 **Lean 4.12.0 · Mathlib v4.12.0 · 39 modules · build exit 0 · 0 axiom declarations · 0 real sorrys**
 
-This folder is the library — all of the Lean code in this repository lives here, in eleven areas. A "tower" is one area of mathematics, kept in its own subfolder with its own README.
+This folder is the library — the exposition-era Lean library, in eleven areas. A "tower" is one area of mathematics, kept in its own subfolder with its own README. (Lean code also lives in the later lanes at the repo root — `worlds/`, `bricks/`, `disj/`, `lindemann/`, `niven/` — each with its own README and its own gate record; this page maps the library only.)
 
 Read this page the way you would read the presentation (P1.html at the repo root): what is proved, what is a finding about our own model, what is quarantined, what is still open. Every area below is described in those terms, because the audit read every area in those terms.
 

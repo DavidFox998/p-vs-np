@@ -7,7 +7,7 @@ They are kept here as history. **They are not current for the present tree, and 
 ## What's in it
 
 - `AXIOMS.txt` — the earlier era's axiom list. Stale: it names certificate axioms that the Axiom-Zero pass has since proved, removed, or quarantined. The present tree has **zero** axiom declarations.
-- `BRICKS.txt` — the earlier era's theorem count (237). Stale: the audited head's count is 332 declarations under `Towers/`, and neither number is the filing's measure of anything.
+- `BRICKS.txt` — the earlier era's theorem count (237). Stale: the audited head's count is 332 declarations under `Towers/`, and neither number is the filing's measure of anything. Re-measured 2026-12-22 on the present tree, like for like (theorems and lemmas in the 39 build modules): **336** — the count has gone up by four since the audited head. The whole folder now holds 743 declarations of all kinds across 44 files, the five standalone files (`ModelRepair_B1`, `SAT_B2`, `Eutheos_B3`, `Separation_B4`, `Eutheos1419`) included.
 - `SORRYS.txt` — the earlier era's sorry list. Stale by exactly four: the audit found four real `sorry`s it did not list (all in the old `ConductorHash.lean`; two were later proved, two quarantined). The present tree has **zero** real sorrys.
 - `SHA256.asc` — a signature over the seal data, from the earlier era.
 - `TIMESTAMP.txt` — the earlier era's timestamp record.

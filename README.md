@@ -213,3 +213,17 @@ Files (in `testset/`):
 - `honest_p_vs_np_test_set_v1.csv` — SHA-256 `a59f8f64e76cd5c5cd31bac6b6e01333c8d5ea96b328fa442c91e49716176e98`
 - `honest_p_vs_np_test_set_v2_errata.md` — SHA-256 `207761886148c2547ce3fb46fb97df91c82f69aa7b6ceefe04c29ce87678a880`
 - `honest_p_vs_np_test_set_v2_test_report.md` — SHA-256 `d056fba6c7f765dcba10f5f9b3e8325887ad432e7ec7a3062df8c5d10bced00e`
+
+---
+
+## Postscript (2026-12-22) — the machinery, and what a barrier is
+
+A barrier is usually told as a story. Relativization, natural proofs, algebrization — each is a reason, given in prose, why a whole family of proof attempts must fail. The stories are true, but a story cannot be checked; it can only be believed or argued with.
+
+This programme builds the barrier as a machine instead.
+
+At its centre is a single deterministic evaluator: one explicit table machine that runs quantified Boolean formulas and halts with their truth values. Around it, other machines are carried inside it and it inside them, by composition alone — hosts within hosts, each stage's behaviour pinned by a complete run characterization before the next stage is built on it. Because the evaluator's runs can be tabulated in full, the oracle world of the relativization barrier stops being an intuition and becomes a construction: a world, built out of the machine's own tables, in which the collapse of P to NP is not asserted but *computed*. The theorem that no relativizing argument can separate the classes is then a theorem about a concrete object — stated exactly, and checked by the kernel like everything else here.
+
+That is what the barrier machine is: the fence, built as an artefact, so that "you cannot prove it this way" is itself proved.
+
+What is published here is the machine as it stands, gated stage by stage. What remains is a sequence of further stages, each already specified, each of which either banks under the same gate or stops the line in the open — nothing advances on a promise. When the last of them banks, the conditional theorem at the root of this repository loses its hypothesis, and the collapse stands unconditional in the world the machine builds. The stages are named in the record for those who read the record. Their construction is the work, and the work is not given away in advance of its banking.
