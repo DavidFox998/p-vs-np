@@ -50,4 +50,12 @@ f59aec6fe0664af5cf4c1b1dd6e2dd2e22272666d228ccd1f87dd46cef295ae1  SCALING-SCOUT.
 42cf6351170fde04965c7e76df7ae2e3bdb1e7aed962dfb3fcef18f2d2bf380c  SCOUT-CDE.md
 ```
 
+**Added 2026-12-28.** One later document is filed in this folder, the repo's design-record folder, though it belongs to the Worlds evaluator programme rather than Path B: the encode-host design note (the six design decisions for the `encHost` machine, fixed 2026-12-28; the build it authorizes is recorded in the evaluator's own status record, not here). SHA-256:
+
+```
+0efb10d76b5dad6047ddc042fcda959a42aa6c1efcbbc2868f7eee1284515b40  ENCODE-HOST-DESIGN-2026-12-28.md (as filed 2026-12-28)
+faa3bc2be6fc0d37…  ENCODE-HOST-DESIGN-2026-12-28.md (current: with the 2026-12-28/29 amendments — strengthened H0E, re-ordered consumption)
+801be49b273db7dd…  REGION-STEP-DESIGN-ORDER-FOR-CLAUDE-2026-12-29.md (the region-step design commission, 2026-12-29)
+```
+
 Author: Fox, David — ORCID 0009-0008-1290-6105.
