@@ -58,4 +58,12 @@ faa3bc2be6fc0d37…  ENCODE-HOST-DESIGN-2026-12-28.md (current: with the 2026-12
 801be49b273db7dd…  REGION-STEP-DESIGN-ORDER-FOR-CLAUDE-2026-12-29.md (the region-step design commission, 2026-12-29)
 ```
 
+**Added 2026-12-29.** The remaining inputs of the region-step commission, staged so the commission's input set is complete in this repo: the decode host's design note (one redaction — a bench id/endpoint in its provenance header; design content unchanged), the decode capstone source verbatim, and an extract carrying Updates 60, 66 and 71 of the evaluator status record verbatim (the full status file is an operational record and is not published; the extract stands in for it for the commission's purposes). SHA-256 and byte sizes:
+
+```
+4e324b9d33fb1aa53844108b32e7b107a10ed8873a281b14904255ccdd2e0f26  DECODE-HOST-DESIGN-2026-12-16.md (5966 bytes, as staged)
+babecbec0c350ff7ee4e09294f5f1a157c2b70ee397fcb9b103e13db1bc50919  DecCap.lean (19646 bytes, verbatim)
+22c9903df90e8858df3271166f8e958ebceac2bee57cab5cc4f2cd93e52b7612  REGION-STEP-INPUTS-EXTRACT-2026-12-29.md (13828 bytes)
+```
+
 Author: Fox, David — ORCID 0009-0008-1290-6105.
