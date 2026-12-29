@@ -2,6 +2,12 @@
 
 Staged by Talitha, 2026-12-29, to complete the input set of
 papers/REGION-STEP-DESIGN-ORDER-FOR-CLAUDE-2026-12-29.md.
+REDACTION (2026-12-29, later the same day): the verbatim
+Updates below named the bench's SSH endpoint twice; both
+occurrences are redacted in this copy. The unredacted text
+remains in this repo's git history at commit d3d8d07 —
+redaction here is forward-looking only, and is disclosed
+rather than hidden.
 The order names DECSTAGE2-STATUS.md as an input (for Update
 60, the capstone record, and Update 66, the strengthened
 H0E). The full status file is the lane's operational record
@@ -83,7 +89,7 @@ BASES RE-VERIFIED at resume: module
 `worlds/WorldsEvaluator.lean` SHA-256 77e1f485… (6,412
 theorems); `dev/DecCap.lean` babecbec…; `dev/EncA.lean`
 a39f2160… (EncCtx, gated, Update 64). Bench 67309012
-verified up via the Vast API (running, ssh5.vast.ai:36264;
+verified up via the Vast API (running, [bench endpoint redacted 2026-12-29 — see header note];
 host key rotated on restart and re-accepted per house
 procedure); 769 oleans in ~/dev, EncA.olean and
 DecCap.olean present.
@@ -215,5 +221,5 @@ module 77e1f485… (6,412 thms), DecCap babecbec…,
 EncA a39f2160…, EncC0 d470fb90…, EncB 2587e3b2…,
 design note as amended 2ed13794…, generator genenc.py
 f25b68c1…. Bench 67309012 verified running via the API
-(ssh5.vast.ai:36264, Ryzen 9 9950X).
+([bench endpoint redacted 2026-12-29 — see header note], Ryzen 9 9950X).
 

@@ -63,7 +63,8 @@ faa3bc2be6fc0d37…  ENCODE-HOST-DESIGN-2026-12-28.md (current: with the 2026-12
 ```
 4e324b9d33fb1aa53844108b32e7b107a10ed8873a281b14904255ccdd2e0f26  DECODE-HOST-DESIGN-2026-12-16.md (5966 bytes, as staged)
 babecbec0c350ff7ee4e09294f5f1a157c2b70ee397fcb9b103e13db1bc50919  DecCap.lean (19646 bytes, verbatim)
-22c9903df90e8858df3271166f8e958ebceac2bee57cab5cc4f2cd93e52b7612  REGION-STEP-INPUTS-EXTRACT-2026-12-29.md (13828 bytes)
+22c9903df90e8858df3271166f8e958ebceac2bee57cab5cc4f2cd93e52b7612  REGION-STEP-INPUTS-EXTRACT-2026-12-29.md (as staged, 13828 bytes; superseded by the redacted copy below)
+817f0e077399a46a7f6c8bba3f740c06cd3d67a0226ef250fd05c4078e422936  REGION-STEP-INPUTS-EXTRACT-2026-12-29.md (14211 bytes, current: bench endpoint redacted, redaction disclosed in the file)
 ```
 
 Author: Fox, David — ORCID 0009-0008-1290-6105.
