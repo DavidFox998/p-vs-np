@@ -75,4 +75,11 @@ f448a8756e044312…  DecCap.lean (22157 bytes, current: repaired under RULE TAIL
 d924071c89f6acf0…  TAIL-CENSUS-2026-12-29.md (23380 bytes)
 ```
 
+**Added 2026-12-30.** The EncD design commission (David's fire: "Lets get it designed and built"): the order fixing the five pins U1–U5 of DECSTAGE2-STATUS Update 102, and its inputs extract (Updates 67, 71, 102 verbatim; two bench-endpoint strings redacted, disclosed in the extract). The encode design note above, at its amended hash, is the commission's layout contract.
+
+```
+49d336423cccbbc3…  ENCD-DESIGN-ORDER-FOR-CLAUDE-2026-12-29.md
+06207ffd7325ec8b…  ENCD-INPUTS-EXTRACT-2026-12-29.md (27770 bytes)
+```
+
 Author: Fox, David — ORCID 0009-0008-1290-6105.
