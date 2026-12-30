@@ -1,4 +1,5 @@
-import auditS4
+import DecT4Run
+import DecT4Dis
 
 /-!
 # Decode capstone (dev, 2026-12-28)
@@ -13,7 +14,11 @@ the configuration decoder: `decHost4_run` concludes in raw
 unpair components, nowhere tied to `decCfgL n`.
 
 This file closes exactly that, in new dev text against the
-gated stage-4 environment (import head: `auditS4`):
+gated stage-4 environment (import head: originally `auditS4`;
+since the tail-form (b) repair, Update 95-TAIL/98, the repaired
+dev chain `DecT4Run` + `DecT4Dis` — `hz0` is in tape-length
+form and both run theorems carry the exit length conjunct in
+the Update 96-DRAFT D4 shape):
 
 * bridge lemmas (pure Option/Nat): the frame-tag
   characterization of `decFrameL` failure, the `decStackBody`
@@ -234,7 +239,11 @@ theorem decHost4_run_some (O : Oracle) (H ℓ n : ℕ)
     (hP21 : StrPkg c.tape (H + 21 * (3 * ℓ + 3)) ℓ 0 0)
     (hP22 : StrPkg c.tape (H + 22 * (3 * ℓ + 3)) ℓ 0 0)
     (hP23 : StrPkg c.tape (H + 23 * (3 * ℓ + 3)) ℓ 0 0)
-    (hz0 : ∀ s, StrPkg c.tape (H + (24 + s) * (3 * ℓ + 3)) ℓ 0 0)
+    (hlen0 : H + (44 + 20
+        * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+        * (3 * ℓ + 3) ≤ c.tape.length)
+    (hz0 : ∀ s, H + (25 + s) * (3 * ℓ + 3) ≤ c.tape.length →
+        StrPkg c.tape (H + (24 + s) * (3 * ℓ + 3)) ℓ 0 0)
     (cfg : CCfgL) (hcfg : decCfgL n = some cfg) :
     ∃ T cfg', runDet O decHost4 c T = cfg'
       ∧ cfg'.state = 95
@@ -263,7 +272,10 @@ theorem decHost4_run_some (O : Oracle) (H ℓ n : ℕ)
       ∧ (∀ p, (H + 20 * (3 * ℓ + 3))
           + (20 * cfg.stack.length + 24) * (3 * ℓ + 3) ≤ p →
           (cfg'.tape.get? p).getD false = (c.tape.get? p).getD false)
-      ∧ ∀ s, (runDet O decHost4 cfg' s).state = 95 := by
+      ∧ (∀ s, (runDet O decHost4 cfg' s).state = 95)
+      ∧ (H + 20 * (3 * ℓ + 3))
+          + (24 + 20 * cfg.stack.length) * (3 * ℓ + 3)
+          ≤ cfg'.tape.length := by
   obtain ⟨hmode, hstack, henv⟩ := decCfgL_eq_some_proj n cfg hcfg
   have htm : (Nat.unpair (Nat.unpair (Nat.unpair n).2).1).1 ≤ 1 := by
     have h := decModeL_eq_some_tag _ _ hmode
@@ -276,15 +288,27 @@ theorem decHost4_run_some (O : Oracle) (H ℓ n : ℕ)
       = (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1 :=
     decStackBody_length_of_some hstack'
   obtain ⟨T, cfg', hrun, hB⟩ := decHost4_run O H ℓ n hH hℓ hn hsq
-    c hc hh hinv hB1 hC1 hD1 hW2A hW2B hW2C hW2D hW3A hW3B hW3C hW3D
-    hW4A hW4B hW4C hW4D hW5A hW5B hW5C hW5D hP20 hP21 hP22 hP23 hz0
+    c c.tape.length hc hh hinv hB1 hC1 hD1 hW2A hW2B hW2C hW2D
+    hW3A hW3B hW3C hW3D hW4A hW4B hW4C hW4D hW5A hW5B hW5C hW5D
+    hP20 hP21 hP22 hP23 (le_refl _) hlen0 hz0
+  have hexit : (H + 20 * (3 * ℓ + 3))
+      + (24 + 20 * cfg.stack.length) * (3 * ℓ + 3)
+      ≤ cfg'.tape.length := by
+    have e : (H + 20 * (3 * ℓ + 3))
+        + (24 + 20 * cfg.stack.length) * (3 * ℓ + 3)
+      = H + (44 + 20
+          * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+          * (3 * ℓ + 3) := by
+      rw [hlen]; ring
+    rw [e]
+    exact le_trans hlen0 (hrun ▸ runDet_decHost4_length_ge O c T)
   refine ⟨T, cfg', hrun, ?_⟩
   rcases hB with hB | hB | hB
   · obtain ⟨hst, hhead, hframes, hdone, hmpkg, hepkg, hfar,
       hstab⟩ := hB
     rw [← hlen] at hhead hframes hdone hfar
     exact ⟨hst, hhead, hframes, hdone, hmpkg, hepkg, hmode, hstack,
-      henv, hfar, hstab⟩
+      henv, hfar, hstab, hexit⟩
   · obtain ⟨j, hj, -, -, -, hfail, -, -, -⟩ := hB
     have htag := decHost4_frameFail_tag_ge _ _ _ _ _ hfail
     have hne := decStackBody_frame_ne_none_of_some hstack' j hj
@@ -334,7 +358,11 @@ theorem decHost4_run_none (O : Oracle) (H ℓ n : ℕ)
     (hP21 : StrPkg c.tape (H + 21 * (3 * ℓ + 3)) ℓ 0 0)
     (hP22 : StrPkg c.tape (H + 22 * (3 * ℓ + 3)) ℓ 0 0)
     (hP23 : StrPkg c.tape (H + 23 * (3 * ℓ + 3)) ℓ 0 0)
-    (hz0 : ∀ s, StrPkg c.tape (H + (24 + s) * (3 * ℓ + 3)) ℓ 0 0)
+    (hlen0 : H + (44 + 20
+        * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+        * (3 * ℓ + 3) ≤ c.tape.length)
+    (hz0 : ∀ s, H + (25 + s) * (3 * ℓ + 3) ≤ c.tape.length →
+        StrPkg c.tape (H + (24 + s) * (3 * ℓ + 3)) ℓ 0 0)
     (hnone : decCfgL n = none) :
     ∃ T cfg', runDet O decHost4 c T = cfg'
       ∧ cfg'.state = 92
@@ -377,7 +405,12 @@ theorem decHost4_run_none (O : Oracle) (H ℓ n : ℕ)
                 ∧ (cfg'.tape.get?
                     ((H + 14 * (3 * ℓ + 3)) + 3 * j + 1)).getD
                     false = false
-                ∧ cfg'.head = (H + 14 * (3 * ℓ + 3)) + 3 * j + 1))) := by
+                ∧ cfg'.head = (H + 14 * (3 * ℓ + 3)) + 3 * j + 1)))
+      ∧ (H + 20 * (3 * ℓ + 3))
+          + (24 + 20
+            * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+            * (3 * ℓ + 3)
+          ≤ cfg'.tape.length := by
   cases hM : decModeL (Nat.unpair (Nat.unpair n).2).1 with
   | none =>
     have htm : 2 ≤ (Nat.unpair (Nat.unpair (Nat.unpair n).2).1).1 :=
@@ -386,13 +419,26 @@ theorem decHost4_run_none (O : Oracle) (H ℓ n : ℕ)
       decHost4_phase_H3 O H ℓ n hH (by omega) hn hsq c hc hh hinv
         hB1 hC1 hD1 hW2A hW2B hW2C hW2D hW3A hW3B hW3C hW3D
         hW4A hW4B hW4C hW4D hW5A hW5B hW5C hW5D
+    have hexit : (H + 20 * (3 * ℓ + 3))
+        + (24 + 20
+          * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+          * (3 * ℓ + 3) ≤ cfg'.tape.length := by
+      have e : (H + 20 * (3 * ℓ + 3))
+          + (24 + 20
+            * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+            * (3 * ℓ + 3)
+        = H + (44 + 20
+            * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+            * (3 * ℓ + 3) := by ring
+      rw [e]
+      exact le_trans hlen0 (hrun ▸ runDet_decHost4_length_ge O c T)
     rcases hdisj with h01 | h01 | h01
     · have h0 := h01.1
       omega
     · have h1 := h01.1
       omega
     · exact ⟨T, cfg', hrun, h01.2.1, h01.2.2.2, hmpkg, hepkg,
-        Or.inr ⟨htm, h01.2.2.1⟩⟩
+        Or.inr ⟨htm, h01.2.2.1⟩, hexit⟩
   | some md =>
     have htm : (Nat.unpair (Nat.unpair (Nat.unpair n).2).1).1 ≤ 1 := by
       have h := decModeL_eq_some_tag _ _ hM
@@ -418,8 +464,22 @@ theorem decHost4_run_none (O : Oracle) (H ℓ n : ℕ)
             j)).1).1 :=
       (decFrameL_none_iff_tag _).mp hjf
     obtain ⟨T, cfg', hrun, hB⟩ := decHost4_run O H ℓ n hH hℓ hn hsq
-      c hc hh hinv hB1 hC1 hD1 hW2A hW2B hW2C hW2D hW3A hW3B hW3C hW3D
-      hW4A hW4B hW4C hW4D hW5A hW5B hW5C hW5D hP20 hP21 hP22 hP23 hz0
+      c c.tape.length hc hh hinv hB1 hC1 hD1 hW2A hW2B hW2C hW2D
+      hW3A hW3B hW3C hW3D hW4A hW4B hW4C hW4D hW5A hW5B hW5C hW5D
+      hP20 hP21 hP22 hP23 (le_refl _) hlen0 hz0
+    have hexit : (H + 20 * (3 * ℓ + 3))
+        + (24 + 20
+          * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+          * (3 * ℓ + 3) ≤ cfg'.tape.length := by
+      have e : (H + 20 * (3 * ℓ + 3))
+          + (24 + 20
+            * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+            * (3 * ℓ + 3)
+        = H + (44 + 20
+            * (Nat.unpair (Nat.unpair (Nat.unpair n).2).2).1)
+            * (3 * ℓ + 3) := by ring
+      rw [e]
+      exact le_trans hlen0 (hrun ▸ runDet_decHost4_length_ge O c T)
     refine ⟨T, cfg', hrun, ?_⟩
     rcases hB with hB | hB | hB
     · have hfc := hB.2.2.1 j hj
@@ -428,7 +488,7 @@ theorem decHost4_run_none (O : Oracle) (H ℓ n : ℕ)
     · obtain ⟨j', hj'lt, hj'st, hj'stab, hj'con, hj'fail, hj'mode,
         hj'env, hj'far⟩ := hB
       exact ⟨hj'st, hj'stab, hj'mode, hj'env,
-        Or.inl ⟨j', hj'lt, hj'con, hj'fail, hj'far⟩⟩
+        Or.inl ⟨j', hj'lt, hj'con, hj'fail, hj'far⟩, hexit⟩
     · have h2 := hB.1
       omega
 

@@ -752,3 +752,249 @@ closed in dev; EncCtx/EncC0/EncB closed in dev; encode
 host build resumed under this ruling in the re-ordered
 decomposition; File 2 still conditional; L2 OPEN;
 pieces 7–9 HELD; no P vs NP solution claimed.
+
+---
+
+## Amendment 2026-12-29 (David's ruling, 14:52 PST) — RULE TAIL-FORM (b): the F_out pair in finite-tape form (census D3/D4)
+
+*Append-only amendment. The design text above and the
+2026-12-28 amendments are untouched; where this amendment
+and the text above differ (the two tail lines of the draft
+`encHost_run` / `encHost_exitPkg` only), this amendment
+governs.*
+
+### The ruling
+
+David's ruling of 2026-12-29 14:52 PST (RULE TAIL-FORM
+(b), banked as Update 95 in `DECSTAGE2-STATUS.md`, on Tail
+Census Update 92), in substance: **finite-tape form
+house-wide; no split; (a) bounded tail not adopted at any
+site.** Repair item 1 of the ruling: the EncStage4 assembly
+statement first — census sites **D3** (`hzΛ`) and **D4**
+(`encHost_exitPkg`'s last conjunct) are drafted in length
+form here. Sites D1 (H0E Zone I components) and D2 (`hzW`)
+stand bounded as written and are NOT restated; the EncB
+control table is untouched (0 census sites).
+
+Why these two lines had to change: as drafted, both are
+unbounded `∀ s, StrPkg` families — `hzΛ` over every stream
+past `F_out`, the exitPkg conjunct over every stream past
+`Hb + 24·(3Λ+3)`. On a finite `List Bool` tape they are
+unsatisfiable at every Λ ≥ 1 (the catch of Update 90T):
+`hzΛ` could never be supplied by a producer, and the
+exitPkg conjunct could never be established.
+
+### The replacement form — one length invariant
+
+Writes in this model are `List.set?`-based and
+length-preserving (the banked write lemmas; census D3's
+recorded basis). A run therefore preserves tape length
+exactly: entry length = exit length. The pair (D3, D4) is
+replaced by ONE length invariant threaded through the
+statement — the entry hypothesis `hzΛ` supplies the length
+once, and the exitPkg conjunct is the same fact read at the
+exit tape. No cross-statement bound inequality is owed
+(census NE-2 is discharged by this form, which is why the
+ruling chose it).
+
+The reached extent is the next decode's reach past
+`F_out`, fixed by census D3's recorded judgment: 24 streams
+plus 20 per frame of the configuration the next decode
+recovers — which is `cfg` itself (the round trip
+`decCfgL_encCfgL` is banked), so the count is
+`24 + 20 * cfg.stack.length` streams at pitch `3Λ + 3`.
+Below, `F_out` names the draft statement's output-window
+base expression, spelled inline in the statement as
+drafted:
+
+```
+F_out := (H + 20 * (3 * Λ + 3))
+       + (20 * cfg.stack.length + 24) * (3 * Λ + 3)
+       + (6 * cfg.stack.length + 5) * (12 * (2 * Λ + 2) + 12)
+```
+
+### What changes — exactly two lines, names kept
+
+1. **D3 — hypothesis `hzΛ`** in `encHost_run`: the
+   unbounded family
+   `∀ s, StrPkg c.tape (F_out + s * (3 * Λ + 3)) Λ 0 0`
+   is replaced by the length hypothesis
+   `F_out + (24 + 20 * cfg.stack.length) * (3 * Λ + 3) ≤ c.tape.length`.
+   The name `hzΛ` is kept; downstream references survive.
+2. **D4 — the last conjunct of `encHost_exitPkg`**: the
+   unbounded family
+   `∀ s, StrPkg c.tape (Hb + (24 + s) * (3 * Λ + 3)) Λ 0 0`
+   is replaced by the length fact
+   `∀ S, decStackL n = some S → Hb + (24 + 20 * S.length) * (3 * Λ + 3) ≤ c.tape.length`.
+   (`decStackL` is the module's banked stack projection;
+   at the `encHost_run` application `n = encCfgL cfg` and
+   `S = cfg.stack` by the banked round trips, so the
+   conjunct is exactly D3's invariant at the exit tape,
+   inherited — nothing further is owed to establish it.
+   The `decCfgL n = some cfg'` phrasing is interchangeable
+   by the banked projections; the build takes either.)
+3. Prose only: the draft's doc comment for `encHost_run`
+   said "and the Λ-zero tail"; it reads "and the Λ length
+   invariant" in the restated statement below. No other
+   word of the statement, the abbrev, or their doc
+   comments changes.
+
+Everything else — binder order, the `hH`/`hΛ`/`hfit`/`hsq`
+bounds, the strengthened H0E block of the 2026-12-28 12:36
+amendment (`hZ0`…`hZ23`, `hcnt`, `hmode`, `henv`,
+`hframes`, `hgz`, `htz`), `hzW`, and the conclusion — is
+verbatim as drafted and amended.
+
+### The restated `encHost_exitPkg` (D4 line marked)
+
+```lean
+/-- The exit package: `decHost4_run`'s entry package H0,
+re-based at `(Hb, Λ, n)` — SqrtInv preload plus every zero
+package, in conclusion form. (Spelled for Λ; decHost4's H0
+is this list at its own (H, ℓ).) -/
+abbrev encHost_exitPkg (Hb Λ n : ℕ) (c : Cfg) : Prop :=
+  SqrtInv c.tape Hb Λ n 1 0
+  ∧ StrPkg c.tape (Hb + 3 * Λ + 3) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 6 * Λ + 6) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 9 * Λ + 9) Λ 0 0
+  ∧ StrPkg c.tape (Hb + (12 * Λ + 12)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + (12 * Λ + 12) + 3 * Λ + 3) Λ 0 0
+  ∧ StrPkg c.tape (Hb + (12 * Λ + 12) + 6 * Λ + 6) Λ 0 0
+  ∧ StrPkg c.tape (Hb + (12 * Λ + 12) + 9 * Λ + 9) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 2 * (12 * Λ + 12)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 2 * (12 * Λ + 12) + 3 * Λ + 3) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 2 * (12 * Λ + 12) + 6 * Λ + 6) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 2 * (12 * Λ + 12) + 9 * Λ + 9) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 3 * (12 * Λ + 12)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 3 * (12 * Λ + 12) + 3 * Λ + 3) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 3 * (12 * Λ + 12) + 6 * Λ + 6) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 3 * (12 * Λ + 12) + 9 * Λ + 9) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 4 * (12 * Λ + 12)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 4 * (12 * Λ + 12) + 3 * Λ + 3) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 4 * (12 * Λ + 12) + 6 * Λ + 6) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 4 * (12 * Λ + 12) + 9 * Λ + 9) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 20 * (3 * Λ + 3)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 21 * (3 * Λ + 3)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 22 * (3 * Λ + 3)) Λ 0 0
+  ∧ StrPkg c.tape (Hb + 23 * (3 * Λ + 3)) Λ 0 0
+  ∧ (∀ S, decStackL n = some S →
+      Hb + (24 + 20 * S.length) * (3 * Λ + 3)
+        ≤ c.tape.length)   -- D4: length form (Update 95)
+```
+
+### The restated `encHost_run` (D3 line marked)
+
+```lean
+/-- **Encode host run characterization.** From the fresh
+entry configuration carrying cfg's component packages at
+width Λ (Zone I), the pairing windows in zero form
+(Zone II), and the Λ length invariant, with the fit pair
+(hfit, hsq) for the output code: the run reaches the
+stable done state 95 with head at the output window base
+and the tape carrying decode's complete entry package
+for `encCfgL cfg` at that base and width. -/
+theorem encHost_run (O : Oracle) (H Λ : ℕ)
+    (hH : 3 ≤ H) (hΛ : 3 ≤ Λ)
+    (cfg : CCfgL)
+    (hfit : encCfgL cfg < 2 ^ Λ)
+    (hsq : 2 * Nat.sqrt (encCfgL cfg) + 2 < 2 ^ Λ)
+    (c : Cfg) (hc : c.state = 100000) (hh : c.head = H)
+    (hZ0 : StrPkg c.tape (H + 0 * (3 * Λ + 3)) Λ 0 0)
+    (hZ1 : StrPkg c.tape (H + 1 * (3 * Λ + 3)) Λ 0 0)
+    (hZ2 : StrPkg c.tape (H + 2 * (3 * Λ + 3)) Λ 0 0)
+    (hZ3 : StrPkg c.tape (H + 3 * (3 * Λ + 3)) Λ 0 0)
+    (hZ4 : StrPkg c.tape (H + 4 * (3 * Λ + 3)) Λ 0 0)
+    (hZ5 : StrPkg c.tape (H + 5 * (3 * Λ + 3)) Λ 0 0)
+    (hZ6 : StrPkg c.tape (H + 6 * (3 * Λ + 3)) Λ 0 0)
+    (hZ7 : StrPkg c.tape (H + 7 * (3 * Λ + 3)) Λ 0 0)
+    (hZ8 : StrPkg c.tape (H + 8 * (3 * Λ + 3)) Λ 0 0)
+    (hZ9 : StrPkg c.tape (H + 9 * (3 * Λ + 3)) Λ 0 0)
+    (hZ10 : StrPkg c.tape (H + 10 * (3 * Λ + 3)) Λ 0 0)
+    (hcnt : StrPkg c.tape (H + 11 * (3 * Λ + 3)) Λ
+        cfg.stack.length 0)
+    (hZ12 : StrPkg c.tape (H + 12 * (3 * Λ + 3)) Λ 0 0)
+    (hZ13 : StrPkg c.tape (H + 13 * (3 * Λ + 3)) Λ 0 0)
+    (hmode : StrPkg c.tape (H + 14 * (3 * Λ + 3)) Λ
+        (Nat.unpair (encModeL cfg.mode)).1
+        (Nat.unpair (encModeL cfg.mode)).2)
+    (hZ15 : StrPkg c.tape (H + 15 * (3 * Λ + 3)) Λ 0 0)
+    (hZ16 : StrPkg c.tape (H + 16 * (3 * Λ + 3)) Λ 0 0)
+    (henv : StrPkg c.tape (H + 17 * (3 * Λ + 3)) Λ
+        (Nat.unpair (encBits cfg.env)).1
+        (Nat.unpair (encBits cfg.env)).2)
+    (hZ18 : StrPkg c.tape (H + 18 * (3 * Λ + 3)) Λ 0 0)
+    (hZ19 : StrPkg c.tape (H + 19 * (3 * Λ + 3)) Λ 0 0)
+    (hZ20 : StrPkg c.tape (H + 20 * (3 * Λ + 3)) Λ 0 0)
+    (hZ21 : StrPkg c.tape (H + 21 * (3 * Λ + 3)) Λ 0 0)
+    (hZ22 : StrPkg c.tape (H + 22 * (3 * Λ + 3)) Λ 0 0)
+    (hZ23 : StrPkg c.tape (H + 23 * (3 * Λ + 3)) Λ 0 0)
+    (hframes : ∀ j (hj : j < cfg.stack.length),
+        encHost_framePkg
+          ((H + 20 * (3 * Λ + 3)) + 20 * j * (3 * Λ + 3)) Λ
+          (cfg.stack.get ⟨j, hj⟩) c)
+    (hgz : ∀ j (hj : j < cfg.stack.length) (s : ℕ),
+        s < 20 → s ≠ 6 → s ≠ 7 → s ≠ 8 → s ≠ 9 → s ≠ 10 →
+        StrPkg c.tape ((H + 20 * (3 * Λ + 3))
+          + 20 * j * (3 * Λ + 3) + s * (3 * Λ + 3)) Λ 0 0)
+    (htz : ∀ s, s < 24 →
+        StrPkg c.tape ((H + 20 * (3 * Λ + 3))
+          + (20 * cfg.stack.length + s) * (3 * Λ + 3)) Λ 0 0)
+    (hzW : ∀ s, s < 4 * (6 * cfg.stack.length + 5) →
+        StrPkg c.tape ((H + 20 * (3 * Λ + 3))
+            + (20 * cfg.stack.length + 24) * (3 * Λ + 3)
+            + s * (3 * (2 * Λ + 2) + 3)) (2 * Λ + 2) 0 0)
+    (hzΛ : (H + 20 * (3 * Λ + 3))
+          + (20 * cfg.stack.length + 24) * (3 * Λ + 3)
+          + (6 * cfg.stack.length + 5)
+            * (12 * (2 * Λ + 2) + 12)
+          + (24 + 20 * cfg.stack.length) * (3 * Λ + 3)
+          ≤ c.tape.length) :   -- D3: length form (Update 95)
+    ∃ T cfg', runDet O encHost c T = cfg'
+      ∧ cfg'.state = 95
+      ∧ cfg'.head = (H + 20 * (3 * Λ + 3))
+          + (20 * cfg.stack.length + 24) * (3 * Λ + 3)
+          + (6 * cfg.stack.length + 5)
+            * (12 * (2 * Λ + 2) + 12)
+      ∧ encHost_exitPkg ((H + 20 * (3 * Λ + 3))
+          + (20 * cfg.stack.length + 24) * (3 * Λ + 3)
+          + (6 * cfg.stack.length + 5)
+            * (12 * (2 * Λ + 2) + 12)) Λ (encCfgL cfg) cfg'
+      ∧ (∀ p, (H + 20 * (3 * Λ + 3))
+          + (20 * cfg.stack.length + 24) * (3 * Λ + 3)
+          + (6 * cfg.stack.length + 5)
+            * (12 * (2 * Λ + 2) + 12)
+          + (12 * Λ + 12) ≤ p →
+          (cfg'.tape.get? p).getD false = (c.tape.get? p).getD false)
+      ∧ ∀ s, (runDet O encHost cfg' s).state = 95
+```
+
+Note on `htz` above: the 2026-12-28 12:36 amendment's
+block writes its bounded clause as `∀ s, s < 24, …`
+(comma for the implication); it is reproduced here in the
+house `→` spelling with identical meaning. D1 stands
+untouched either way — this is a spelling normalization in
+the restated copy, not a contract change.
+
+### Status of this statement
+
+The restated `encHost_run` (with the restated
+`encHost_exitPkg`) is the **PINNED TARGET** for EncD,
+EncE, and the EncStage4 assembly: those builds target
+exactly this statement. Per the ruling, census reach
+judgments are verified proof by proof in the repair: a
+build-time discovery that a proof use exceeds the length
+reach stated here is a STOP — name site / layout / stuck
+goal — never a silent widening of `hzΛ` or of the exitPkg
+conjunct. No formatting machinery is commissioned by this
+form: the producer of encode's entry tape (the region-step
+block, contracts D6/D7) owes LENGTH — tape length at least
+the reached extent — not formatted zero packages beyond
+reach. Open drafting items: none — both extent expressions
+are fixed by census D3/D4 and the banked round trips.
+
+State of the claim (unchanged by this amendment): stage 4
+banked and published at 6,412; decode capstone closed in
+dev (its run theorems under decode repair, ruling item 2);
+encode host designed as amended here; File 2 still
+conditional; L2 OPEN; pieces 7–9 HELD; no P vs NP solution
+claimed.

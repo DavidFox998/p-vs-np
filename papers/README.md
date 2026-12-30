@@ -54,7 +54,8 @@ f59aec6fe0664af5cf4c1b1dd6e2dd2e22272666d228ccd1f87dd46cef295ae1  SCALING-SCOUT.
 
 ```
 0efb10d76b5dad6047ddc042fcda959a42aa6c1efcbbc2868f7eee1284515b40  ENCODE-HOST-DESIGN-2026-12-28.md (as filed 2026-12-28)
-faa3bc2be6fc0d37…  ENCODE-HOST-DESIGN-2026-12-28.md (current: with the 2026-12-28/29 amendments — strengthened H0E, re-ordered consumption)
+faa3bc2be6fc0d37…  ENCODE-HOST-DESIGN-2026-12-28.md (superseded: with the 2026-12-28/29 amendments — strengthened H0E, re-ordered consumption)
+604ff3849c5ec4aa…  ENCODE-HOST-DESIGN-2026-12-28.md (current: with the 2026-12-29 D3/D4 length-form amendment — hzΛ and encHost_exitPkg in finite-tape form, RULE TAIL-FORM (b))
 801be49b273db7dd…  REGION-STEP-DESIGN-ORDER-FOR-CLAUDE-2026-12-29.md (the region-step design commission, 2026-12-29)
 ```
 
@@ -62,9 +63,16 @@ faa3bc2be6fc0d37…  ENCODE-HOST-DESIGN-2026-12-28.md (current: with the 2026-12
 
 ```
 4e324b9d33fb1aa53844108b32e7b107a10ed8873a281b14904255ccdd2e0f26  DECODE-HOST-DESIGN-2026-12-16.md (5966 bytes, as staged)
-babecbec0c350ff7ee4e09294f5f1a157c2b70ee397fcb9b103e13db1bc50919  DecCap.lean (19646 bytes, verbatim)
+babecbec0c350ff7ee4e09294f5f1a157c2b70ee397fcb9b103e13db1bc50919  DecCap.lean (19646 bytes, verbatim; superseded by the repaired copy below)
+f448a8756e044312…  DecCap.lean (22157 bytes, current: repaired under RULE TAIL-FORM (b) — hz0 in finite-tape form; gated, DECSTAGE2-STATUS Updates 98–101)
 22c9903df90e8858df3271166f8e958ebceac2bee57cab5cc4f2cd93e52b7612  REGION-STEP-INPUTS-EXTRACT-2026-12-29.md (as staged, 13828 bytes; superseded by the redacted copy below)
 817f0e077399a46a7f6c8bba3f740c06cd3d67a0226ef250fd05c4078e422936  REGION-STEP-INPUTS-EXTRACT-2026-12-29.md (14211 bytes, current: bench endpoint redacted, redaction disclosed in the file)
+```
+
+**Added 2026-12-30.** The tail census the (b) ruling was made on, staged for the resumed region-step design pass (sites B1, B2, D1, D3, D4, NE-3 are cited by the length-form addendum):
+
+```
+d924071c89f6acf0…  TAIL-CENSUS-2026-12-29.md (23380 bytes)
 ```
 
 Author: Fox, David — ORCID 0009-0008-1290-6105.
